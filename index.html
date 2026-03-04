@@ -308,7 +308,7 @@
                             alt=""
                         />
                         <div class="flex-1 min-w-0">
-                            <p class="text-sm font-medium text-gray-900 truncate" x-text="authUser?.name || 'User'"></p>
+                            <p class="text-sm font-medium text-gray-900 truncate" x-text="authUser?.name || 'Admin'"></p>
                             <p class="text-xs text-gray-400 truncate" x-text="authUser?.email || ''"></p>
                         </div>
                         <button
@@ -446,11 +446,11 @@
                                         </th>
                                         <th class="px-4 py-3 text-left">
                                             <button
-                                                @click="setSort('business_name')"
+                                                @click="setSort('businessName')"
                                                 class="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 uppercase tracking-wider hover:text-gray-700"
                                             >
                                                 Name
-                                                <span x-text="sortIcon('business_name')" class="text-blue-500"></span>
+                                                <span x-text="sortIcon('businessName')" class="text-blue-500"></span>
                                             </button>
                                         </th>
                                         <th
@@ -469,20 +469,20 @@
                                         </th>
                                         <th class="px-4 py-3 text-left">
                                             <button
-                                                @click="setSort('created_at')"
+                                                @click="setSort('createdAt')"
                                                 class="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 uppercase tracking-wider hover:text-gray-700"
                                             >
                                                 Created
-                                                <span x-text="sortIcon('created_at')" class="text-blue-500"></span>
+                                                <span x-text="sortIcon('createdAt')" class="text-blue-500"></span>
                                             </button>
                                         </th>
                                         <th class="px-4 py-3 text-left">
                                             <button
-                                                @click="setSort('updated_at')"
+                                                @click="setSort('updatedAt')"
                                                 class="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 uppercase tracking-wider hover:text-gray-700"
                                             >
                                                 Updated
-                                                <span x-text="sortIcon('updated_at')" class="text-blue-500"></span>
+                                                <span x-text="sortIcon('updatedAt')" class="text-blue-500"></span>
                                             </button>
                                         </th>
                                         <th
@@ -538,9 +538,9 @@
                                                 <td class="px-4 py-3.5">
                                                     <p
                                                         class="text-sm font-medium text-gray-900"
-                                                        x-text="c.business_name"
+                                                        x-text="c.businessName"
                                                     ></p>
-                                                    <p class="text-xs text-gray-400" x-text="c.name_on_invoice"></p>
+                                                    <p class="text-xs text-gray-400" x-text="c.nameOnInvoice"></p>
                                                 </td>
                                                 <td class="px-4 py-3.5 text-sm text-gray-600" x-text="c.email"></td>
                                                 <td class="px-4 py-3.5">
@@ -552,11 +552,11 @@
                                                 </td>
                                                 <td
                                                     class="px-4 py-3.5 text-xs text-gray-400"
-                                                    x-text="formatDate(c.created_at)"
+                                                    x-text="formatDate(c.createdAt)"
                                                 ></td>
                                                 <td
                                                     class="px-4 py-3.5 text-xs text-gray-400"
-                                                    x-text="formatDate(c.updated_at)"
+                                                    x-text="formatDate(c.updatedAt)"
                                                 ></td>
                                                 <td class="px-4 py-3.5">
                                                     <div class="flex items-center justify-end gap-1">
@@ -754,16 +754,16 @@
                             <div class="p-6 space-y-4" x-show="selectedCustomer">
                                 <div class="flex items-center gap-4">
                                     <img
-                                        :src="`https://ui-avatars.com/api/?name=${encodeURIComponent(selectedCustomer?.business_name||'?')}&background=e0f2fe&color=0284c7&size=48`"
+                                        :src="`https://ui-avatars.com/api/?name=${encodeURIComponent(selectedCustomer?.businessName||'?')}&background=e0f2fe&color=0284c7&size=48`"
                                         class="w-12 h-12 rounded-xl"
                                         alt=""
                                     />
                                     <div>
                                         <p
                                             class="text-lg font-bold text-gray-900"
-                                            x-text="selectedCustomer?.business_name"
+                                            x-text="selectedCustomer?.businessName"
                                         ></p>
-                                        <p class="text-sm text-gray-500" x-text="selectedCustomer?.name_on_invoice"></p>
+                                        <p class="text-sm text-gray-500" x-text="selectedCustomer?.nameOnInvoice"></p>
                                     </div>
                                     <span
                                         class="ml-auto inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
@@ -875,88 +875,86 @@
                                 </button>
                             </div>
                             <form @submit.prevent="saveCustomer()" class="flex-1 overflow-y-auto">
-                                <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <div class="space-y-1.5">
-                                        <label class="block text-sm font-medium text-gray-700">
-                                            Business Name
-                                            <span class="text-red-500">*</span>
-                                        </label>
-                                        <input
-                                            type="text"
-                                            x-model="form.business_name"
-                                            required
-                                            placeholder="Acme Corp"
-                                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
-                                        />
+                                <div class="p-6 space-y-6">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div class="space-y-1.5">
+                                            <label class="block text-sm font-medium text-gray-700">
+                                                Business Name
+                                                <span class="text-red-500">*</span>
+                                            </label>
+                                            <input
+                                                type="text"
+                                                x-model="form.businessName"
+                                                required
+                                                placeholder="Acme Corp"
+                                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                                            />
+                                        </div>
+                                        <div class="space-y-1.5">
+                                            <label class="block text-sm font-medium text-gray-700">Name on Invoice</label>
+                                            <input
+                                                type="text"
+                                                x-model="form.nameOnInvoice"
+                                                placeholder="Acme International Ltd."
+                                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div class="space-y-1.5">
+                                            <label class="block text-sm font-medium text-gray-700">Email</label>
+                                            <input
+                                                type="email"
+                                                x-model="form.email"
+                                                placeholder="billing@acme.com"
+                                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                                            />
+                                        </div>
+                                        <div class="space-y-1.5">
+                                            <label class="block text-sm font-medium text-gray-700">Phone</label>
+                                            <input
+                                                type="text"
+                                                x-model="form.phone"
+                                                placeholder="+1 555 000 0000"
+                                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div class="space-y-1.5">
+                                            <label class="block text-sm font-medium text-gray-700">Internal Code</label>
+                                            <input
+                                                type="text"
+                                                x-model="form.code"
+                                                placeholder="ACME-001"
+                                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                                            />
+                                        </div>
+                                        <div class="space-y-1.5">
+                                            <label class="block text-sm font-medium text-gray-700">
+                                                Status
+                                                <span class="text-red-500">*</span>
+                                            </label>
+                                            <select
+                                                x-model="form.status"
+                                                required
+                                                class="w-full py-2 pl-3 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700"
+                                            >
+                                                <option value="">Select status…</option>
+                                                <option value="active">Active</option>
+                                                <option value="standby">Standby</option>
+                                                <option value="archived">Archived</option>
+                                                <option value="inactive">Inactive</option>
+                                            </select>
+                                        </div>
                                     </div>
                                     <div class="space-y-1.5">
-                                        <label class="block text-sm font-medium text-gray-700">
-                                            Name on Invoice
-                                            <span class="text-red-500">*</span>
-                                        </label>
-                                        <input
-                                            type="text"
-                                            x-model="form.name_on_invoice"
-                                            required
-                                            placeholder="Acme Corporation Ltd."
-                                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
-                                        />
-                                    </div>
-                                    <div class="space-y-1.5">
-                                        <label class="block text-sm font-medium text-gray-700">
-                                            Email
-                                            <span class="text-red-500">*</span>
-                                        </label>
-                                        <input
-                                            type="email"
-                                            x-model="form.email"
-                                            required
-                                            placeholder="billing@acme.com"
-                                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
-                                        />
-                                    </div>
-                                    <div class="space-y-1.5">
-                                        <label class="block text-sm font-medium text-gray-700">Phone</label>
-                                        <input
-                                            type="tel"
-                                            x-model="form.phone"
-                                            placeholder="+1 555 000 0000"
-                                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
-                                        />
-                                    </div>
-                                    <div class="space-y-1.5">
-                                        <label class="block text-sm font-medium text-gray-700">Code</label>
-                                        <input
-                                            type="text"
-                                            x-model="form.code"
-                                            placeholder="ACME-001"
-                                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition font-mono"
-                                        />
-                                    </div>
-                                    <div class="space-y-1.5">
-                                        <label class="block text-sm font-medium text-gray-700">
-                                            Status
-                                            <span class="text-red-500">*</span>
-                                        </label>
-                                        <select
-                                            x-model="form.status"
-                                            required
-                                            class="w-full py-2 pl-3 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-gray-700"
-                                        >
-                                            <option value="">Select status…</option>
-                                            <option value="active">Active</option>
-                                            <option value="standby">Standby</option>
-                                            <option value="archived">Archived</option>
-                                            <option value="inactive">Inactive</option>
-                                        </select>
-                                    </div>
-                                    <div class="sm:col-span-2 space-y-1.5">
                                         <label class="block text-sm font-medium text-gray-700">Address</label>
                                         <textarea
                                             x-model="form.address"
                                             rows="2"
-                                            placeholder="123 Main St, City, Country"
-                                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none"
+                                            placeholder="123 business Rd, City, Country"
+                                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
                                         ></textarea>
                                     </div>
                                 </div>
@@ -1659,7 +1657,7 @@
                                                 <template x-for="c in allCustomers" :key="c.id">
                                                     <option
                                                         :value="c.id"
-                                                        x-text="`${c.business_name} (#${c.id})`"
+                                                        x-text="`${c.businessName} (#${c.id})`"
                                                     ></option>
                                                 </template>
                                             </select>
@@ -2038,7 +2036,7 @@
 ===================================================================== -->
         <script>
             // ─── CONFIG ───────────────────────────────────────────────────────────
-            const API_BASE = 'https://api.example.com'; // <-- change to your API base URL
+            const API_BASE = 'http://localhost:3000/api';
 
             // ─── HELPERS ──────────────────────────────────────────────────────────
             function apiRequest(method, path, body = null) {
@@ -2047,6 +2045,7 @@
                     method,
                     headers: {
                         'Content-Type': 'application/json',
+                        'Accept': 'application/json',
                         ...(token ? { Authorization: `Bearer ${token}` } : {}),
                     },
                 };
@@ -2054,11 +2053,11 @@
                 return fetch(`${API_BASE}${path}`, opts).then(async (res) => {
                     if (res.status === 401) {
                         localStorage.removeItem('auth_token');
-                        window.location.href = 'index.html#/login';
+                        window.location.hash = '#/login';
                         throw new Error('Unauthenticated');
                     }
                     const data = await res.json().catch(() => ({}));
-                    if (!res.ok) throw Object.assign(new Error(data.message || 'Request failed'), { data });
+                    if (!res.ok) throw Object.assign(new Error(data.error || 'Request failed'), { data });
                     return data;
                 });
             }
@@ -2113,7 +2112,7 @@
                 const itemsRows = (inv.items || [])
                     .map(
                         (i) =>
-                            `| ${i.name} | ${i.quantity} | ${formatCurrency(i.unit_price, inv.currency)} | ${formatCurrency(i.quantity * i.unit_price, inv.currency)} |`
+                            `| ${i.name} | ${i.quantity} | ${formatCurrency(i.unitPrice || i.unit_price, inv.currency)} | ${formatCurrency((i.quantity || 0) * (i.unitPrice || i.unit_price || 0), inv.currency)} |`
                     )
                     .join('\n');
                 const feesRows = (inv.fees || [])
@@ -2122,10 +2121,10 @@
                     .join('\n');
                 const md = `# Invoice #${inv.number}
 
-**Customer:** ${inv.customer_name} (ID: ${inv.customer_id})
+**Customer:** ${inv.customerName || inv.customerId}
 **Currency:** ${inv.currency}
 **Status:** ${inv.status}
-**Date:** ${formatDate(inv.created_at)}
+**Date:** ${formatDate(inv.createdAt)}
 
 ## Items
 
@@ -2137,7 +2136,7 @@ ${feesRows ? '\n## Fees\n\n' + feesRows : ''}
 ---
 
 **Subtotal:** ${formatCurrency(inv.subtotal, inv.currency)}
-${inv.discount_value > 0 ? `**Discount:** - ${formatCurrency(inv.discount_amount, inv.currency)}\n` : ''}**Total: ${formatCurrency(inv.total, inv.currency)}**
+${inv.discountAmount > 0 ? `**Discount:** - ${formatCurrency(inv.discountAmount, inv.currency)}\n` : ''}**Total: ${formatCurrency(inv.total, inv.currency)}**
 `;
                 const blob = new Blob([md], { type: 'text/markdown' });
                 const a = document.createElement('a');
@@ -2147,16 +2146,14 @@ ${inv.discount_value > 0 ? `**Discount:** - ${formatCurrency(inv.discount_amount
             }
 
             function exportAsPDF(inv) {
-                // Opens a print-friendly page in new tab.
-                // In production, replace with a real PDF generation call to your API.
                 const items = (inv.items || [])
                     .map(
                         (i) => `
     <tr>
       <td>${i.name}</td>
       <td style="text-align:right">${i.quantity}</td>
-      <td style="text-align:right">${formatCurrency(i.unit_price, inv.currency)}</td>
-      <td style="text-align:right">${formatCurrency(i.quantity * i.unit_price, inv.currency)}</td>
+      <td style="text-align:right">${formatCurrency(i.unitPrice || i.unit_price, inv.currency)}</td>
+      <td style="text-align:right">${formatCurrency((i.quantity || 0) * (i.unitPrice || i.unit_price || 0), inv.currency)}</td>
     </tr>`
                     )
                     .join('');
@@ -2182,15 +2179,15 @@ ${inv.discount_value > 0 ? `**Discount:** - ${formatCurrency(inv.discount_amount
   </style></head><body>
   <h1>Invoice #${inv.number}</h1>
   <div class="meta">
-    <strong>Customer:</strong> ${inv.customer_name} &nbsp;|&nbsp;
+    <strong>Customer:</strong> ${inv.customerName || inv.customerId} &nbsp;|&nbsp;
     <strong>Currency:</strong> ${inv.currency} &nbsp;|&nbsp;
     <strong>Status:</strong> ${inv.status} &nbsp;|&nbsp;
-    <strong>Date:</strong> ${formatDate(inv.created_at)}
+    <strong>Date:</strong> ${formatDate(inv.createdAt)}
   </div>
   <table>
     <thead><tr><th>Item</th><th style="text-align:right">Qty</th><th style="text-align:right">Unit Price</th><th style="text-align:right">Total</th></tr></thead>
     <tbody>${items}
-    ${inv.discount_value > 0 ? `<tr><td colspan="3" style="text-align:right"><em>Discount</em></td><td style="text-align:right">- ${formatCurrency(inv.discount_amount, inv.currency)}</td></tr>` : ''}
+    ${inv.discountAmount > 0 ? `<tr><td colspan="3" style="text-align:right"><em>Discount</em></td><td style="text-align:right">- ${formatCurrency(inv.discountAmount, inv.currency)}</td></tr>` : ''}
     ${fees}
     <tr class="total-row"><td colspan="3" style="text-align:right">TOTAL</td><td style="text-align:right">${formatCurrency(inv.total, inv.currency)}</td></tr>
     </tbody>
@@ -2209,9 +2206,20 @@ ${inv.discount_value > 0 ? `**Discount:** - ${formatCurrency(inv.discount_amount
                     toasts: [],
                     _toastId: 0,
 
-                    init() {
+                    async init() {
                         this.readRoute();
                         window.addEventListener('hashchange', () => this.readRoute());
+
+                        const token = localStorage.getItem('auth_token');
+                        if (token) {
+                            try {
+                                const user = await apiRequest('POST', '/auth/me', { with: ['name', 'email'] });
+                                this.authUser = user;
+                            } catch (e) {
+                                console.error('Auth check failed', e);
+                                this.logout();
+                            }
+                        }
                     },
 
                     readRoute() {
@@ -2260,7 +2268,7 @@ ${inv.discount_value > 0 ? `**Discount:** - ${formatCurrency(inv.discount_amount
                     },
 
                     goLogin() {
-                        window.location.href = 'index.html#/login';
+                        window.location.hash = '#/login';
                     },
 
                     logout() {
@@ -2292,21 +2300,21 @@ ${inv.discount_value > 0 ? `**Discount:** - ${formatCurrency(inv.discount_amount
                         this.error = '';
                         this.loading = true;
                         try {
-                            // --- DEMO MODE: remove this block and use real API below ---
-                            if (this.email && this.password) {
-                                localStorage.setItem('auth_token', 'demo_token_' + Date.now());
-                                Alpine.store && Alpine.store('app');
-                                const appEl = document.querySelector('[x-data="app()"]');
-                                if (appEl) appEl._x_dataStack[0].authUser = { name: 'Tiago Costa', email: this.email };
-                                window.location.hash = '#/customers';
-                                return;
+                            const data = await apiRequest('POST', '/auth/login', {
+                                email: this.email,
+                                password: this.password,
+                            });
+                            localStorage.setItem('auth_token', data.token);
+
+                            // Fetch user info immediately
+                            const user = await apiRequest('POST', '/auth/me', { with: ['name', 'email'] });
+                            const appEl = document.querySelector('[x-data="app()"]');
+                            if (appEl) {
+                                const appData = Alpine.$data(appEl);
+                                appData.authUser = user;
                             }
-                            // --- REAL API:
-                            // const data = await apiRequest('POST', '/auth/login', { email: this.email, password: this.password });
-                            // localStorage.setItem('auth_token', data.token);
-                            // const appEl = document.querySelector('[x-data="app()"]');
-                            // if (appEl) appEl._x_dataStack[0].authUser = data.user;
-                            // window.location.hash = '#/customers';
+
+                            window.location.hash = '#/customers';
                         } catch (e) {
                             this.error = e.message || 'Invalid credentials.';
                         } finally {
@@ -2323,7 +2331,7 @@ ${inv.discount_value > 0 ? `**Discount:** - ${formatCurrency(inv.discount_amount
                     totalCustomers: 0,
                     loading: false,
                     filters: { search: '', status: '' },
-                    sort: { field: 'id', dir: 'asc' },
+                    sort: { field: 'createdAt', dir: 'desc' },
                     pagination: { page: 1, perPage: 10 },
                     modalOpen: false,
                     modalMode: 'create', // 'create' | 'edit' | 'view'
@@ -2350,32 +2358,20 @@ ${inv.discount_value > 0 ? `**Discount:** - ${formatCurrency(inv.discount_amount
                     async loadCustomers() {
                         this.loading = true;
                         try {
-                            // --- DEMO DATA (remove and use real API below) ---
-                            await new Promise((r) => setTimeout(r, 300));
-                            const all = DEMO_CUSTOMERS.filter((c) => {
-                                const q = this.filters.search.toLowerCase();
-                                const matchName =
-                                    !q ||
-                                    c.business_name.toLowerCase().includes(q) ||
-                                    c.email.toLowerCase().includes(q);
-                                const matchStatus = !this.filters.status || c.status === this.filters.status;
-                                return matchName && matchStatus;
-                            });
-                            const sorted = [...all].sort((a, b) => {
-                                const v = String(a[this.sort.field] ?? '') < String(b[this.sort.field] ?? '') ? -1 : 1;
-                                return this.sort.dir === 'asc' ? v : -v;
-                            });
-                            this.totalCustomers = sorted.length;
-                            const start = (this.pagination.page - 1) * this.pagination.perPage;
-                            this.customers = sorted.slice(start, start + parseInt(this.pagination.perPage));
-                            // --- REAL API:
-                            // const params = new URLSearchParams({ page: this.pagination.page, per_page: this.pagination.perPage,
-                            //   search: this.filters.search, status: this.filters.status,
-                            //   sort: this.sort.field, dir: this.sort.dir }).toString();
-                            // const data = await apiRequest('GET', `/customers?${params}`);
-                            // this.customers = data.data; this.totalCustomers = data.total;
+                            const params = new URLSearchParams({
+                                page: this.pagination.page,
+                                per_page: this.pagination.perPage,
+                                search: this.filters.search,
+                                status: this.filters.status,
+                                sort: this.sort.field,
+                                dir: this.sort.dir,
+                            }).toString();
+                            const data = await apiRequest('GET', `/customers?${params}`);
+                            this.customers = data.data;
+                            this.totalCustomers = data.total;
                         } catch (e) {
-                            this.$root.closest('[x-data]')?._x_dataStack?.[0]?.toast?.(e.message, 'error');
+                            const appRoot = document.querySelector('[x-data="app()"]');
+                            if (appRoot) Alpine.$data(appRoot).toast(e.message, 'error');
                         } finally {
                             this.loading = false;
                         }
@@ -2408,13 +2404,13 @@ ${inv.discount_value > 0 ? `**Discount:** - ${formatCurrency(inv.discount_amount
                             this.form = { ...customer };
                         } else if (mode === 'create') {
                             this.form = {
-                                business_name: '',
-                                name_on_invoice: '',
+                                businessName: '',
+                                nameOnInvoice: '',
                                 email: '',
                                 phone: '',
                                 code: '',
                                 address: '',
-                                status: '',
+                                status: 'active',
                             };
                         }
                         this.modalOpen = true;
@@ -2428,21 +2424,24 @@ ${inv.discount_value > 0 ? `**Discount:** - ${formatCurrency(inv.discount_amount
                     async saveCustomer() {
                         this.saving = true;
                         try {
-                            await new Promise((r) => setTimeout(r, 500)); // simulate API
-                            // --- REAL API:
-                            // if (this.modalMode === 'create') await apiRequest('POST', '/customers', this.form);
-                            // else await apiRequest('PUT', `/customers/${this.form.id}`, this.form);
+                            if (this.modalMode === 'create') {
+                                await apiRequest('POST', '/customers', this.form);
+                            } else {
+                                await apiRequest('PUT', `/customers/${this.form.id}`, this.form);
+                            }
+
                             const appRoot = document.querySelector('[x-data="app()"]');
                             if (appRoot)
-                                appRoot._x_dataStack[0].toast(
+                                Alpine.$data(appRoot).toast(
                                     this.modalMode === 'create' ? 'Customer created!' : 'Customer updated!',
                                     'success'
                                 );
+
                             this.closeModal();
                             await this.loadCustomers();
                         } catch (e) {
                             const appRoot = document.querySelector('[x-data="app()"]');
-                            if (appRoot) appRoot._x_dataStack[0].toast(e.message, 'error');
+                            if (appRoot) Alpine.$data(appRoot).toast(e.message, 'error');
                         } finally {
                             this.saving = false;
                         }
@@ -2450,7 +2449,7 @@ ${inv.discount_value > 0 ? `**Discount:** - ${formatCurrency(inv.discount_amount
 
                     goToInvoices(customer) {
                         window._routeCustomer = customer;
-                        window.location.href = `index.html#/customer/${customer.id}/invoices`;
+                        window.location.hash = `#/customer/${customer.id}/invoices`;
                     },
 
                     formatDate,
@@ -2465,7 +2464,7 @@ ${inv.discount_value > 0 ? `**Discount:** - ${formatCurrency(inv.discount_amount
                     totalInvoices: 0,
                     loading: false,
                     filters: { search: '', currency: '', status: '' },
-                    sort: { field: 'number', dir: 'asc' },
+                    sort: { field: 'createdAt', dir: 'desc' },
                     pagination: { page: 1, perPage: 10 },
                     activeCustomerFilter: null,
                     allCustomers: [],
@@ -2489,15 +2488,16 @@ ${inv.discount_value > 0 ? `**Discount:** - ${formatCurrency(inv.discount_amount
                     },
                     get itemsSubtotal() {
                         return (this.invoiceForm.items || []).reduce(
-                            (s, i) => s + (i.quantity || 0) * (i.unit_price || 0),
+                            (s, i) => s + (i.quantity || 0) * (i.unitPrice || i.unit_price || 0),
                             0
                         );
                     },
                     get discountAmount() {
-                        if (!this.invoiceForm.discount_value) return 0;
-                        if (this.invoiceForm.discount_type === 'percent')
-                            return this.itemsSubtotal * (this.invoiceForm.discount_value / 100);
-                        return parseFloat(this.invoiceForm.discount_value) || 0;
+                        if (!this.invoiceForm.discountValue && !this.invoiceForm.discount_value) return 0;
+                        const val = parseFloat(this.invoiceForm.discountValue || this.invoiceForm.discount_value) || 0;
+                        const type = this.invoiceForm.discountType || this.invoiceForm.discount_type;
+                        if (type === 'percent') return this.itemsSubtotal * (val / 100);
+                        return val;
                     },
                     get invoiceTotal() {
                         const fees = (this.invoiceForm.fees || []).reduce((s, f) => s + (parseFloat(f.value) || 0), 0);
@@ -2505,48 +2505,45 @@ ${inv.discount_value > 0 ? `**Discount:** - ${formatCurrency(inv.discount_amount
                     },
 
                     async init() {
-                        this.allCustomers = DEMO_CUSTOMERS;
-                        // handle customer sub-route filter
-                        if (window._routeCustomerId) {
-                            this.activeCustomerFilter =
-                                DEMO_CUSTOMERS.find((c) => c.id === window._routeCustomerId) || null;
-                        } else if (window._routeCustomer) {
-                            this.activeCustomerFilter = window._routeCustomer;
-                            window._routeCustomer = null;
+                        // Load customers for the dropdown
+                        try {
+                            const customers = await apiRequest('GET', '/customers/all');
+                            this.allCustomers = customers;
+
+                            // handle customer sub-route filter
+                            if (window._routeCustomerId) {
+                                this.activeCustomerFilter = this.allCustomers.find((c) => c.id === window._routeCustomerId) || null;
+                            } else if (window._routeCustomer) {
+                                this.activeCustomerFilter = window._routeCustomer;
+                                window._routeCustomer = null;
+                            }
+                        } catch (e) {
+                            console.error('Failed to load customers for filter', e);
                         }
+
                         await this.loadInvoices();
-                        // --- REAL API: this.allCustomers = await apiRequest('GET', '/customers/all');
                     },
 
                     async loadInvoices() {
                         this.loading = true;
                         try {
-                            await new Promise((r) => setTimeout(r, 300));
-                            let all = [...DEMO_INVOICES];
-                            if (this.activeCustomerFilter)
-                                all = all.filter((i) => i.customer_id === this.activeCustomerFilter.id);
-                            all = all.filter((i) => {
-                                const q = this.filters.search.toLowerCase();
-                                const matchSearch =
-                                    !q || String(i.number).includes(q) || i.customer_name.toLowerCase().includes(q);
-                                const matchCurrency = !this.filters.currency || i.currency === this.filters.currency;
-                                const matchStatus = !this.filters.status || i.status === this.filters.status;
-                                return matchSearch && matchCurrency && matchStatus;
-                            });
-                            const sorted = [...all].sort((a, b) => {
-                                const v = String(a[this.sort.field] ?? '') < String(b[this.sort.field] ?? '') ? -1 : 1;
-                                return this.sort.dir === 'asc' ? v : -v;
-                            });
-                            this.totalInvoices = sorted.length;
-                            const start = (this.pagination.page - 1) * this.pagination.perPage;
-                            this.invoices = sorted.slice(start, start + parseInt(this.pagination.perPage));
-                            // --- REAL API:
-                            // const params = new URLSearchParams({ ... }).toString();
-                            // const data = await apiRequest('GET', `/invoices?${params}`);
-                            // this.invoices = data.data; this.totalInvoices = data.total;
+                            const params = new URLSearchParams({
+                                page: this.pagination.page,
+                                per_page: this.pagination.perPage,
+                                search: this.filters.search,
+                                status: this.filters.status,
+                                currency: this.filters.currency,
+                                sort: this.sort.field,
+                                dir: this.sort.dir,
+                                ...(this.activeCustomerFilter ? { customer_id: this.activeCustomerFilter.id } : {}),
+                            }).toString();
+
+                            const data = await apiRequest('GET', `/invoices?${params}`);
+                            this.invoices = data.data;
+                            this.totalInvoices = data.total;
                         } catch (e) {
                             const appRoot = document.querySelector('[x-data="app()"]');
-                            if (appRoot) appRoot._x_dataStack[0].toast(e.message, 'error');
+                            if (appRoot) Alpine.$data(appRoot).toast(e.message, 'error');
                         } finally {
                             this.loading = false;
                         }
@@ -2577,25 +2574,47 @@ ${inv.discount_value > 0 ? `**Discount:** - ${formatCurrency(inv.discount_amount
                         this.loadInvoices();
                     },
 
-                    openInvoiceModal(mode, invoice = null) {
+                    async openInvoiceModal(mode, invoice = null) {
                         this.invoiceModalMode = mode;
                         this.selectedInvoice = invoice;
                         if (mode === 'edit' && invoice) {
+                            // If it's a list item, we might need full details
+                            let fullInvoice = invoice;
+                            if (!invoice.items) {
+                                try {
+                                    fullInvoice = await apiRequest('GET', `/invoices/${invoice.id}`);
+                                } catch (e) {
+                                    console.error('Failed to fetch invoice details', e);
+                                }
+                            }
                             this.invoiceForm = {
-                                ...invoice,
-                                items: invoice.items.map((i) => ({ ...i })),
-                                fees: (invoice.fees || []).map((f) => ({ ...f })),
+                                ...fullInvoice,
+                                discountType: fullInvoice.discountType || fullInvoice.discount_type || 'percent',
+                                discountValue: fullInvoice.discountValue || fullInvoice.discount_value || 0,
+                                items: (fullInvoice.items || []).map((i) => ({
+                                    ...i,
+                                    unitPrice: i.unitPrice || i.unit_price || 0
+                                })),
+                                fees: (fullInvoice.fees || []).map((f) => ({ ...f })),
                             };
                         } else if (mode === 'create') {
                             this.invoiceForm = {
-                                customer_id: this.activeCustomerFilter?.id || '',
-                                currency: '',
+                                customerId: this.activeCustomerFilter?.id || '',
+                                currency: 'USD',
                                 number: '',
-                                discount_type: 'percent',
-                                discount_value: 0,
-                                items: [{ name: '', quantity: 1, unit_price: 0 }],
+                                discountType: 'percent',
+                                discountValue: 0,
+                                items: [{ name: '', quantity: 1, unitPrice: 0 }],
                                 fees: [],
                             };
+                        } else if (mode === 'view' && invoice) {
+                            if (!invoice.items) {
+                                try {
+                                    this.selectedInvoice = await apiRequest('GET', `/invoices/${invoice.id}`);
+                                } catch (e) {
+                                    console.error('Failed to fetch invoice details', e);
+                                }
+                            }
                         }
                         this.invoiceModalOpen = true;
                     },
@@ -2606,7 +2625,7 @@ ${inv.discount_value > 0 ? `**Discount:** - ${formatCurrency(inv.discount_amount
                     },
 
                     addItem() {
-                        this.invoiceForm.items.push({ name: '', quantity: 1, unit_price: 0 });
+                        this.invoiceForm.items.push({ name: '', quantity: 1, unitPrice: 0 });
                     },
                     removeItem(idx) {
                         if (this.invoiceForm.items.length > 1) this.invoiceForm.items.splice(idx, 1);
@@ -2619,45 +2638,62 @@ ${inv.discount_value > 0 ? `**Discount:** - ${formatCurrency(inv.discount_amount
                     },
 
                     async fetchNextNumber() {
-                        if (!this.invoiceForm.customer_id) return;
+                        if (!this.invoiceForm.customerId) return;
                         try {
-                            // --- REAL API: const data = await apiRequest('GET', `/customers/${this.invoiceForm.customer_id}/invoices/next-number`);
-                            // this.invoiceForm.number = data.next_number;
-                            // DEMO: simulate
-                            const existing = DEMO_INVOICES.filter((i) => i.customer_id == this.invoiceForm.customer_id);
-                            this.invoiceForm.number = existing.length + 1;
+                            const data = await apiRequest('GET', `/customers/${this.invoiceForm.customerId}/invoices/next-number`);
+                            this.invoiceForm.number = data.next_number;
+
                             const appRoot = document.querySelector('[x-data="app()"]');
                             if (appRoot)
-                                appRoot._x_dataStack[0].toast(
+                                Alpine.$data(appRoot).toast(
                                     `Next invoice number: ${this.invoiceForm.number}`,
                                     'info'
                                 );
                         } catch (e) {
                             const appRoot = document.querySelector('[x-data="app()"]');
-                            if (appRoot) appRoot._x_dataStack[0].toast('Could not fetch next number.', 'error');
+                            if (appRoot) Alpine.$data(appRoot).toast('Could not fetch next number.', 'error');
                         }
                     },
 
                     async saveInvoice() {
                         this.saving = true;
                         try {
-                            await new Promise((r) => setTimeout(r, 500));
-                            // --- REAL API:
-                            // const payload = { ...this.invoiceForm, subtotal: this.itemsSubtotal,
-                            //   discount_amount: this.discountAmount, total: this.invoiceTotal };
-                            // if (this.invoiceModalMode === 'create') await apiRequest('POST', '/invoices', payload);
-                            // else await apiRequest('PUT', `/invoices/${this.invoiceForm.id}`, payload);
+                            const payload = {
+                                customerId: parseInt(this.invoiceForm.customerId),
+                                number: parseInt(this.invoiceForm.number),
+                                currency: this.invoiceForm.currency,
+                                status: this.invoiceForm.status || 'draft',
+                                items: this.invoiceForm.items.map(i => ({
+                                    name: i.name,
+                                    quantity: parseFloat(i.quantity),
+                                    unitPrice: parseFloat(i.unitPrice)
+                                })),
+                                discountType: this.invoiceForm.discountType,
+                                discountValue: parseFloat(this.invoiceForm.discountValue) || 0,
+                                fees: this.invoiceForm.fees.map(f => ({
+                                    name: f.name,
+                                    value: parseFloat(f.value)
+                                }))
+                            };
+
+                            if (this.invoiceModalMode === 'create') {
+                                await apiRequest('POST', '/invoices', payload);
+                            } else {
+                                await apiRequest('PUT', `/invoices/${this.invoiceForm.id}`, payload);
+                            }
+
                             const appRoot = document.querySelector('[x-data="app()"]');
                             if (appRoot)
-                                appRoot._x_dataStack[0].toast(
+                                Alpine.$data(appRoot).toast(
                                     this.invoiceModalMode === 'create' ? 'Invoice created!' : 'Invoice updated!',
                                     'success'
                                 );
+
                             this.closeInvoiceModal();
                             await this.loadInvoices();
                         } catch (e) {
                             const appRoot = document.querySelector('[x-data="app()"]');
-                            if (appRoot) appRoot._x_dataStack[0].toast(e.message, 'error');
+                            if (appRoot) Alpine.$data(appRoot).toast(e.message, 'error');
                         } finally {
                             this.saving = false;
                         }
@@ -2674,213 +2710,7 @@ ${inv.discount_value > 0 ? `**Discount:** - ${formatCurrency(inv.discount_amount
                 };
             }
 
-            // ─── DEMO DATA ─────────────────────────────────────────────────────────
-            const DEMO_CUSTOMERS = [
-                {
-                    id: 1,
-                    business_name: 'Acme Corp',
-                    name_on_invoice: 'Acme Corporation Ltd.',
-                    email: 'billing@acme.com',
-                    phone: '+1 555 010 0001',
-                    code: 'ACME-001',
-                    address: '123 Main St, New York, NY',
-                    status: 'active',
-                    created_at: '2025-01-15T10:00:00Z',
-                    updated_at: '2026-01-10T08:30:00Z',
-                },
-                {
-                    id: 2,
-                    business_name: 'Globex Solutions',
-                    name_on_invoice: 'Globex Solutions Inc.',
-                    email: 'accounts@globex.io',
-                    phone: '+1 555 020 0002',
-                    code: 'GLBX-001',
-                    address: '456 Oak Ave, San Francisco, CA',
-                    status: 'active',
-                    created_at: '2025-03-22T09:00:00Z',
-                    updated_at: '2026-02-01T14:00:00Z',
-                },
-                {
-                    id: 3,
-                    business_name: 'Initech',
-                    name_on_invoice: 'Initech Ltd.',
-                    email: 'finance@initech.com',
-                    phone: '+44 20 7946 0003',
-                    code: 'INTC-001',
-                    address: '789 Tech Park, London, UK',
-                    status: 'standby',
-                    created_at: '2024-11-08T11:00:00Z',
-                    updated_at: '2025-12-15T09:00:00Z',
-                },
-                {
-                    id: 4,
-                    business_name: 'Umbrella Ltd.',
-                    name_on_invoice: 'Umbrella Corporation',
-                    email: 'ap@umbrella.biz',
-                    phone: '+49 30 123 0004',
-                    code: 'UMBR-001',
-                    address: '1 Raccoon Blvd, Berlin, DE',
-                    status: 'inactive',
-                    created_at: '2024-06-01T08:00:00Z',
-                    updated_at: '2025-06-01T08:00:00Z',
-                },
-                {
-                    id: 5,
-                    business_name: 'Vehement Capital',
-                    name_on_invoice: 'Vehement Capital Partners',
-                    email: 'office@vehement.vc',
-                    phone: '+1 555 050 0005',
-                    code: 'VHMT-001',
-                    address: '88 Wall St, New York, NY',
-                    status: 'active',
-                    created_at: '2025-07-19T13:00:00Z',
-                    updated_at: '2026-01-20T11:00:00Z',
-                },
-                {
-                    id: 6,
-                    business_name: 'Massive Dynamic',
-                    name_on_invoice: 'Massive Dynamic Inc.',
-                    email: 'billing@massdyn.co',
-                    phone: '+1 555 060 0006',
-                    code: 'MSSD-001',
-                    address: '250 Research Blvd, Boston, MA',
-                    status: 'archived',
-                    created_at: '2023-04-11T10:00:00Z',
-                    updated_at: '2024-04-11T10:00:00Z',
-                },
-                {
-                    id: 7,
-                    business_name: 'Soylent Corp',
-                    name_on_invoice: 'Soylent Corporation',
-                    email: 'invoices@soylent.corp',
-                    phone: '+55 11 9000 0007',
-                    code: 'SYLT-001',
-                    address: 'Av. Paulista 1000, São Paulo, BR',
-                    status: 'active',
-                    created_at: '2025-09-30T16:00:00Z',
-                    updated_at: '2026-02-10T10:00:00Z',
-                },
-                {
-                    id: 8,
-                    business_name: 'Dunder Mifflin',
-                    name_on_invoice: 'Dunder Mifflin Paper Co.',
-                    email: 'accounts@dundermifflin.com',
-                    phone: '+1 570 800 0008',
-                    code: 'DNDR-001',
-                    address: '1725 Slough Ave, Scranton, PA',
-                    status: 'standby',
-                    created_at: '2024-08-14T09:00:00Z',
-                    updated_at: '2025-11-22T15:00:00Z',
-                },
-            ];
 
-            const DEMO_INVOICES = [
-                {
-                    id: 1,
-                    number: 1,
-                    customer_id: 1,
-                    customer_name: 'Acme Corp',
-                    currency: 'USD',
-                    status: 'paid',
-                    subtotal: 3000,
-                    discount_type: 'percent',
-                    discount_value: 10,
-                    discount_amount: 300,
-                    fees: [{ name: 'Stripe fee', value: 30 }],
-                    total: 2730,
-                    items: [{ id: 1, name: 'Web Development', quantity: 20, unit_price: 150 }],
-                    created_at: '2025-11-01T10:00:00Z',
-                    updated_at: '2025-11-15T10:00:00Z',
-                },
-                {
-                    id: 2,
-                    number: 2,
-                    customer_id: 1,
-                    customer_name: 'Acme Corp',
-                    currency: 'USD',
-                    status: 'sent',
-                    subtotal: 1800,
-                    discount_type: 'percent',
-                    discount_value: 0,
-                    discount_amount: 0,
-                    fees: [],
-                    total: 1800,
-                    items: [{ id: 1, name: 'Consulting', quantity: 12, unit_price: 150 }],
-                    created_at: '2026-01-10T10:00:00Z',
-                    updated_at: '2026-01-10T10:00:00Z',
-                },
-                {
-                    id: 3,
-                    number: 1,
-                    customer_id: 2,
-                    customer_name: 'Globex Solutions',
-                    currency: 'EUR',
-                    status: 'draft',
-                    subtotal: 5200,
-                    discount_type: 'fixed',
-                    discount_value: 200,
-                    discount_amount: 200,
-                    fees: [{ name: 'Tax 7%', value: 350 }],
-                    total: 5350,
-                    items: [
-                        { id: 1, name: 'Platform License', quantity: 4, unit_price: 1000 },
-                        { id: 2, name: 'Setup Fee', quantity: 1, unit_price: 1200 },
-                    ],
-                    created_at: '2026-02-05T09:00:00Z',
-                    updated_at: '2026-02-05T09:00:00Z',
-                },
-                {
-                    id: 4,
-                    number: 1,
-                    customer_id: 3,
-                    customer_name: 'Initech',
-                    currency: 'GBP',
-                    status: 'overdue',
-                    subtotal: 800,
-                    discount_type: 'percent',
-                    discount_value: 0,
-                    discount_amount: 0,
-                    fees: [],
-                    total: 800,
-                    items: [{ id: 1, name: 'Support Hours', quantity: 8, unit_price: 100 }],
-                    created_at: '2025-12-01T10:00:00Z',
-                    updated_at: '2025-12-01T10:00:00Z',
-                },
-                {
-                    id: 5,
-                    number: 1,
-                    customer_id: 5,
-                    customer_name: 'Vehement Capital',
-                    currency: 'CAD',
-                    status: 'paid',
-                    subtotal: 12000,
-                    discount_type: 'percent',
-                    discount_value: 5,
-                    discount_amount: 600,
-                    fees: [{ name: 'Wire transfer fee', value: 25 }],
-                    total: 11425,
-                    items: [{ id: 1, name: 'Financial Advisory', quantity: 8, unit_price: 1500 }],
-                    created_at: '2026-01-20T11:00:00Z',
-                    updated_at: '2026-01-28T11:00:00Z',
-                },
-                {
-                    id: 6,
-                    number: 1,
-                    customer_id: 7,
-                    customer_name: 'Soylent Corp',
-                    currency: 'BRL',
-                    status: 'sent',
-                    subtotal: 9500,
-                    discount_type: 'percent',
-                    discount_value: 0,
-                    discount_amount: 0,
-                    fees: [{ name: 'ISS 5%', value: 475 }],
-                    total: 9975,
-                    items: [{ id: 1, name: 'Desenvolvimento de App', quantity: 5, unit_price: 1900 }],
-                    created_at: '2026-02-15T14:00:00Z',
-                    updated_at: '2026-02-15T14:00:00Z',
-                },
-            ];
         </script>
     </body>
 </html>
