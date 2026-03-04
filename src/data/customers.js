@@ -27,7 +27,15 @@ export default () => ({
     },
 
     async init() {
-        await this.loadCustomers();
+        this.filters.status = 'active';
+
+        this.$watch('$store.router.path', (p) => {
+            if (p === 'customers') this.loadCustomers();
+        });
+
+        if (this.$store.router.path === 'customers') {
+            await this.loadCustomers();
+        }
     },
 
     async loadCustomers() {
@@ -116,7 +124,6 @@ export default () => ({
     },
 
     goToInvoices(customer) {
-        window._routeCustomer = customer;
         window.location.hash = `#/customer/${customer.id}/invoices`;
     },
 

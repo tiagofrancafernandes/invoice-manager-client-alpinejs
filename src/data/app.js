@@ -32,14 +32,15 @@ export default () => ({
             }
             this.route = 'invoices';
             this.routeLabel = 'Invoices';
-            window._routeCustomerId = parseInt(customerInvoices[1]);
+            const customerId = parseInt(customerInvoices[1]);
+            this.$store.router.setRoute('invoices', { customerId });
             return;
         }
 
-        window._routeCustomerId = null;
         if (hash === '/login') {
             this.route = 'login';
             this.routeLabel = 'Login';
+            this.$store.router.setRoute('login');
             return;
         }
 
@@ -51,18 +52,21 @@ export default () => ({
         if (hash === '/customers') {
             this.route = 'customers';
             this.routeLabel = 'Customers';
+            this.$store.router.setRoute('customers');
             return;
         }
 
         if (hash === '/invoices') {
             this.route = 'invoices';
             this.routeLabel = 'Invoices';
+            this.$store.router.setRoute('invoices');
             return;
         }
 
         // default authenticated landing
         this.route = 'customers';
         this.routeLabel = 'Customers';
+        this.$store.router.setRoute('customers');
         window.location.hash = '#/customers';
     },
 

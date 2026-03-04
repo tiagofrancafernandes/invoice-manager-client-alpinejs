@@ -51,23 +51,34 @@ export default () => ({
     },
 
     async init() {
-        // Load customers for the dropdown
+        // Load customers for filter dropdowns
         try {
-            const customers = await apiRequest('GET', '/customers/all');
-            this.allCustomers = customers;
-
-            // handle customer sub-route filter
-            if (window._routeCustomerId) {
-                this.activeCustomerFilter = this.allCustomers.find((c) => c.id === window._routeCustomerId) || null;
-            } else if (window._routeCustomer) {
-                this.activeCustomerFilter = window._routeCustomer;
-                window._routeCustomer = null;
-            }
+            this.allCustomers = await apiRequest('GET', '/customers/all');
         } catch (e) {
-            console.error('Failed to load customers for filter', e);
+            console.error('Failed to load customers list', e);
         }
 
-        await this.loadInvoices();
+        // Action when route changes
+        this.$watch('$store.router', async (router) => {
+            if (router.path === 'invoices') {
+                const cId = router.params.customerId;
+                if (cId) {
+                    this.activeCustomerFilter = this.allCustomers.find(c => c.id === cId) || { id: cId, businessName: 'Customer #' + cId };
+                } else {
+                    this.activeCustomerFilter = null;
+                }
+                await this.loadInvoices();
+            }
+        });
+
+        // Initialize once
+        if (this.$store.router.path === 'invoices') {
+            const cId = this.$store.router.params.customerId;
+            if (cId) {
+                this.activeCustomerFilter = this.allCustomers.find(c => c.id === cId) || null;
+            }
+            await this.loadInvoices();
+        }
     },
 
     async loadInvoices() {
@@ -216,7 +227,7 @@ export default () => ({
                 items: this.invoiceForm.items.map((i) => ({
                     name: i.name,
                     quantity: parseFloat(i.quantity),
-                    unitPrice: parseFloat(i.unitPrice),
+                    unit_price: parseFloat(i.unitPrice),
                 })),
                 discountType: this.invoiceForm.discountType,
                 discountValue: parseFloat(this.invoiceForm.discountValue) || 0,

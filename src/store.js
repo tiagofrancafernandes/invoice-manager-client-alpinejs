@@ -35,4 +35,14 @@ export default (Alpine) => {
             }, 3500);
         },
     });
+
+    Alpine.store('router', {
+        path: '',
+        params: {},
+
+        setRoute(path, params = {}) {
+            this.path = path;
+            this.params = params;
+        },
+    });
 };
