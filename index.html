@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Nexus — Admin</title>
         <script src="https://cdn.tailwindcss.com"></script>
-        <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+        <script type="module" src="/src/main.js"></script>
         <link
             href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
             rel="stylesheet"
@@ -51,12 +51,12 @@
             }
         </style>
     </head>
-    <body class="bg-gray-50 min-h-screen" x-data="app()" x-init="init()" x-cloak>
+    <body class="bg-gray-50 min-h-screen" x-data="app" x-cloak>
         <!-- =====================================================================
      TOAST NOTIFICATIONS
 ===================================================================== -->
         <div class="fixed top-4 right-4 z-[100] space-y-2 pointer-events-none">
-            <template x-for="(toast, i) in toasts" :key="toast.id">
+            <template x-for="(toast, i) in $store.toasts.list" :key="toast.id">
                 <div
                     class="pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transition-all"
                     :class="{
@@ -114,7 +114,7 @@
      LOGIN SCREEN
 ===================================================================== -->
         <div x-show="route === 'login'" class="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-            <div class="w-full max-w-md" x-data="loginForm()">
+            <div class="w-full max-w-md" x-data="loginForm">
                 <div class="flex justify-center mb-8">
                     <div class="flex items-center gap-2.5">
                         <div class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center shadow-sm">
@@ -303,13 +303,16 @@
                 <div class="px-3 py-4 border-t border-gray-200">
                     <div class="flex items-center gap-3 px-2 py-2 rounded-lg">
                         <img
-                            :src="`https://ui-avatars.com/api/?name=${encodeURIComponent(authUser?.name || 'User')}&background=3b82f6&color=fff&size=32`"
+                            :src="`https://ui-avatars.com/api/?name=${encodeURIComponent($store.auth.user?.name || 'User')}&background=3b82f6&color=fff&size=32`"
                             class="w-8 h-8 rounded-full shrink-0"
                             alt=""
                         />
                         <div class="flex-1 min-w-0">
-                            <p class="text-sm font-medium text-gray-900 truncate" x-text="authUser?.name || 'Admin'"></p>
-                            <p class="text-xs text-gray-400 truncate" x-text="authUser?.email || ''"></p>
+                            <p
+                                class="text-sm font-medium text-gray-900 truncate"
+                                x-text="$store.auth.user?.name || 'Admin'"
+                            ></p>
+                            <p class="text-xs text-gray-400 truncate" x-text="$store.auth.user?.email || ''"></p>
                         </div>
                         <button
                             @click="logout()"
@@ -355,7 +358,7 @@
                 </header>
 
                 <!-- CUSTOMERS SCREEN -->
-                <div x-show="route === 'customers'" class="flex-1 p-6" x-data="customersPage()">
+                <div x-show="route === 'customers'" class="flex-1 p-6" x-data="customersPage">
                     <!-- header -->
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                         <div>
@@ -891,7 +894,9 @@
                                             />
                                         </div>
                                         <div class="space-y-1.5">
-                                            <label class="block text-sm font-medium text-gray-700">Name on Invoice</label>
+                                            <label class="block text-sm font-medium text-gray-700">
+                                                Name on Invoice
+                                            </label>
                                             <input
                                                 type="text"
                                                 x-model="form.nameOnInvoice"
@@ -1005,7 +1010,7 @@
                 <!-- end customers -->
 
                 <!-- INVOICES SCREEN -->
-                <div x-show="route === 'invoices'" class="flex-1 p-6" x-data="invoicesPage()">
+                <div x-show="route === 'invoices'" class="flex-1 p-6" x-data="invoicesPage">
                     <!-- header -->
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                         <div>
@@ -1023,7 +1028,9 @@
                                             d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
                                         />
                                     </svg>
-                                    <span x-text="activeCustomerFilter?.businessName || activeCustomerFilter?.business_name"></span>
+                                    <span
+                                        x-text="activeCustomerFilter?.businessName || activeCustomerFilter?.business_name"
+                                    ></span>
                                     <button @click="clearCustomerFilter()" class="hover:text-blue-900 ml-0.5">×</button>
                                 </span>
                             </div>
@@ -1531,7 +1538,9 @@
                                             x-text="formatCurrency(selectedInvoice?.subtotal, selectedInvoice?.currency)"
                                         ></span>
                                     </div>
-                                    <template x-if="(selectedInvoice?.discountValue || selectedInvoice?.discount_value) > 0">
+                                    <template
+                                        x-if="(selectedInvoice?.discountValue || selectedInvoice?.discount_value) > 0"
+                                    >
                                         <div class="flex justify-between text-sm text-gray-600">
                                             <span
                                                 x-text="`Discount (${(selectedInvoice?.discountType || selectedInvoice?.discount_type) === 'percent' ? (selectedInvoice?.discountValue || selectedInvoice?.discount_value) + '%' : formatCurrency(selectedInvoice?.discountValue || selectedInvoice?.discount_value, selectedInvoice?.currency)})`"
@@ -2030,700 +2039,5 @@
             <!-- end main -->
         </div>
         <!-- end shell -->
-
-        <!-- =====================================================================
-     ALPINE SCRIPTS
-===================================================================== -->
-        <script>
-            // ─── CONFIG ───────────────────────────────────────────────────────────
-            const API_BASE = 'http://localhost:3000/api';
-
-            // ─── HELPERS ──────────────────────────────────────────────────────────
-            function apiRequest(method, path, body = null) {
-                const token = localStorage.getItem('auth_token');
-                const opts = {
-                    method,
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-                    },
-                };
-                if (body) opts.body = JSON.stringify(body);
-                return fetch(`${API_BASE}${path}`, opts).then(async (res) => {
-                    if (res.status === 401) {
-                        localStorage.removeItem('auth_token');
-                        window.location.hash = '#/login';
-                        throw new Error('Unauthenticated');
-                    }
-                    const data = await res.json().catch(() => ({}));
-                    if (!res.ok) throw Object.assign(new Error(data.error || 'Request failed'), { data });
-                    return data;
-                });
-            }
-
-            function formatDate(str) {
-                if (!str) return '--';
-                return new Date(str).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-            }
-
-            function formatCurrency(value, currency = 'USD') {
-                if (value == null) return '--';
-                return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(value);
-            }
-
-            function statusBadge(status) {
-                const map = {
-                    active: 'bg-green-100 text-green-800',
-                    standby: 'bg-yellow-100 text-yellow-800',
-                    archived: 'bg-gray-100 text-gray-600',
-                    inactive: 'bg-red-100 text-red-700',
-                };
-                return map[status] || 'bg-gray-100 text-gray-600';
-            }
-
-            function invoiceStatusBadge(status) {
-                const map = {
-                    draft: 'bg-gray-100 text-gray-600',
-                    sent: 'bg-blue-100 text-blue-700',
-                    paid: 'bg-green-100 text-green-800',
-                    overdue: 'bg-red-100 text-red-700',
-                    cancelled: 'bg-gray-100 text-gray-500',
-                };
-                return map[status] || 'bg-gray-100 text-gray-600';
-            }
-
-            function buildPages(current, total) {
-                if (total <= 1) return [1];
-                const pages = [];
-                if (total <= 7) {
-                    for (let i = 1; i <= total; i++) pages.push(i);
-                    return pages;
-                }
-                pages.push(1);
-                if (current > 3) pages.push('…');
-                for (let i = Math.max(2, current - 1); i <= Math.min(total - 1, current + 1); i++) pages.push(i);
-                if (current < total - 2) pages.push('…');
-                pages.push(total);
-                return pages;
-            }
-
-            function exportAsMarkdown(inv) {
-                const itemsRows = (inv.items || [])
-                    .map(
-                        (i) =>
-                            `| ${i.name} | ${i.quantity} | ${formatCurrency(i.unitPrice || i.unit_price, inv.currency)} | ${formatCurrency((i.quantity || 0) * (i.unitPrice || i.unit_price || 0), inv.currency)} |`
-                    )
-                    .join('\n');
-                const feesRows = (inv.fees || [])
-                    .filter((f) => f.name)
-                    .map((f) => `| ${f.name} | | | ${formatCurrency(f.value, inv.currency)} |`)
-                    .join('\n');
-                const md = `# Invoice #${inv.number}
-
-**Customer:** ${inv.customerName || inv.customerId}
-**Currency:** ${inv.currency}
-**Status:** ${inv.status}
-**Date:** ${formatDate(inv.createdAt)}
-
-## Items
-
-| Item | Qty | Unit Price | Total |
-|------|-----|-----------|-------|
-${itemsRows}
-${feesRows ? '\n## Fees\n\n' + feesRows : ''}
-
----
-
-**Subtotal:** ${formatCurrency(inv.subtotal, inv.currency)}
-${inv.discountAmount > 0 ? `**Discount:** - ${formatCurrency(inv.discountAmount, inv.currency)}\n` : ''}**Total: ${formatCurrency(inv.total, inv.currency)}**
-`;
-                const blob = new Blob([md], { type: 'text/markdown' });
-                const a = document.createElement('a');
-                a.href = URL.createObjectURL(blob);
-                a.download = `invoice-${inv.number}.md`;
-                a.click();
-            }
-
-            function exportAsPDF(inv) {
-                const items = (inv.items || [])
-                    .map(
-                        (i) => `
-    <tr>
-      <td>${i.name}</td>
-      <td style="text-align:right">${i.quantity}</td>
-      <td style="text-align:right">${formatCurrency(i.unitPrice || i.unit_price, inv.currency)}</td>
-      <td style="text-align:right">${formatCurrency((i.quantity || 0) * (i.unitPrice || i.unit_price || 0), inv.currency)}</td>
-    </tr>`
-                    )
-                    .join('');
-                const fees = (inv.fees || [])
-                    .filter((f) => f.name)
-                    .map(
-                        (f) => `
-    <tr><td colspan="3" style="text-align:right"><em>${f.name}</em></td><td style="text-align:right">${formatCurrency(f.value, inv.currency)}</td></tr>`
-                    )
-                    .join('');
-                const win = window.open('', '_blank');
-                win.document
-                    .write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Invoice #${inv.number}</title>
-  <style>
-    body { font-family: 'Inter', Arial, sans-serif; padding: 40px; color: #111; }
-    h1 { font-size: 24px; margin-bottom: 4px; }
-    .meta { color: #6b7280; font-size: 14px; margin-bottom: 32px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 24px; }
-    th { background: #f3f4f6; text-align: left; padding: 10px 12px; font-size: 12px; text-transform: uppercase; color: #6b7280; }
-    td { padding: 10px 12px; border-bottom: 1px solid #e5e7eb; font-size: 14px; }
-    .total-row td { font-weight: 700; font-size: 16px; border-top: 2px solid #111; border-bottom: none; }
-    @media print { body { padding: 20px; } }
-  </style></head><body>
-  <h1>Invoice #${inv.number}</h1>
-  <div class="meta">
-    <strong>Customer:</strong> ${inv.customerName || inv.customerId} &nbsp;|&nbsp;
-    <strong>Currency:</strong> ${inv.currency} &nbsp;|&nbsp;
-    <strong>Status:</strong> ${inv.status} &nbsp;|&nbsp;
-    <strong>Date:</strong> ${formatDate(inv.createdAt)}
-  </div>
-  <table>
-    <thead><tr><th>Item</th><th style="text-align:right">Qty</th><th style="text-align:right">Unit Price</th><th style="text-align:right">Total</th></tr></thead>
-    <tbody>${items}
-    ${inv.discountAmount > 0 ? `<tr><td colspan="3" style="text-align:right"><em>Discount</em></td><td style="text-align:right">- ${formatCurrency(inv.discountAmount, inv.currency)}</td></tr>` : ''}
-    ${fees}
-    <tr class="total-row"><td colspan="3" style="text-align:right">TOTAL</td><td style="text-align:right">${formatCurrency(inv.total, inv.currency)}</td></tr>
-    </tbody>
-  </table>
-  <script>window.onload=()=>window.print()<\/script>
-  </body></html>`);
-                win.document.close();
-            }
-
-            // ─── ROOT APP (router + toast) ─────────────────────────────────────────
-            function app() {
-                return {
-                    route: 'login',
-                    routeLabel: 'Login',
-                    authUser: null,
-                    toasts: [],
-                    _toastId: 0,
-
-                    async init() {
-                        this.readRoute();
-                        window.addEventListener('hashchange', () => this.readRoute());
-
-                        const token = localStorage.getItem('auth_token');
-                        if (token) {
-                            try {
-                                const user = await apiRequest('POST', '/auth/me', { with: ['name', 'email'] });
-                                this.authUser = user;
-                            } catch (e) {
-                                console.error('Auth check failed', e);
-                                this.logout();
-                            }
-                        }
-                    },
-
-                    readRoute() {
-                        const hash = window.location.hash.replace('#', '') || '/login';
-                        const token = localStorage.getItem('auth_token');
-                        // customer invoices sub-route
-                        const customerInvoices = hash.match(/^\/customer\/(\d+)\/invoices/);
-                        if (customerInvoices) {
-                            if (!token) {
-                                this.goLogin();
-                                return;
-                            }
-                            this.route = 'invoices';
-                            this.routeLabel = 'Invoices';
-                            window._routeCustomerId = parseInt(customerInvoices[1]);
-                            return;
-                        }
-                        window._routeCustomerId = null;
-                        if (hash === '/login') {
-                            this.route = 'login';
-                            this.routeLabel = 'Login';
-                            return;
-                        }
-                        if (!token) {
-                            this.goLogin();
-                            return;
-                        }
-                        if (hash === '/customers') {
-                            this.route = 'customers';
-                            this.routeLabel = 'Customers';
-                            return;
-                        }
-                        if (hash === '/invoices') {
-                            this.route = 'invoices';
-                            this.routeLabel = 'Invoices';
-                            return;
-                        }
-                        // default authenticated landing
-                        this.route = 'customers';
-                        this.routeLabel = 'Customers';
-                        window.location.hash = '#/customers';
-                    },
-
-                    navigate(path) {
-                        window.location.hash = `#${path}`;
-                    },
-
-                    goLogin() {
-                        window.location.hash = '#/login';
-                    },
-
-                    logout() {
-                        localStorage.removeItem('auth_token');
-                        this.authUser = null;
-                        this.goLogin();
-                    },
-
-                    toast(message, type = 'info') {
-                        const id = ++this._toastId;
-                        this.toasts.push({ id, message, type });
-                        setTimeout(() => {
-                            this.toasts = this.toasts.filter((t) => t.id !== id);
-                        }, 3500);
-                    },
-                };
-            }
-
-            // ─── LOGIN FORM ────────────────────────────────────────────────────────
-            function loginForm() {
-                return {
-                    email: '',
-                    password: '',
-                    showPwd: false,
-                    loading: false,
-                    error: '',
-
-                    async submit() {
-                        this.error = '';
-                        this.loading = true;
-                        try {
-                            const data = await apiRequest('POST', '/auth/login', {
-                                email: this.email,
-                                password: this.password,
-                            });
-                            localStorage.setItem('auth_token', data.token);
-
-                            // Fetch user info immediately
-                            const user = await apiRequest('POST', '/auth/me', { with: ['name', 'email'] });
-                            const appEl = document.querySelector('[x-data="app()"]');
-                            if (appEl) {
-                                const appData = Alpine.$data(appEl);
-                                appData.authUser = user;
-                            }
-
-                            window.location.hash = '#/customers';
-                        } catch (e) {
-                            this.error = e.message || 'Invalid credentials.';
-                        } finally {
-                            this.loading = false;
-                        }
-                    },
-                };
-            }
-
-            // ─── CUSTOMERS PAGE ────────────────────────────────────────────────────
-            function customersPage() {
-                return {
-                    customers: [],
-                    totalCustomers: 0,
-                    loading: false,
-                    filters: { search: '', status: '' },
-                    sort: { field: 'createdAt', dir: 'desc' },
-                    pagination: { page: 1, perPage: 10 },
-                    modalOpen: false,
-                    modalMode: 'create', // 'create' | 'edit' | 'view'
-                    selectedCustomer: null,
-                    saving: false,
-                    form: {},
-
-                    get totalPages() {
-                        return Math.max(1, Math.ceil(this.totalCustomers / this.pagination.perPage));
-                    },
-                    get paginationInfo() {
-                        const start = (this.pagination.page - 1) * this.pagination.perPage + 1;
-                        const end = Math.min(this.pagination.page * this.pagination.perPage, this.totalCustomers);
-                        return this.totalCustomers ? `${start}–${end} of ${this.totalCustomers}` : '0 results';
-                    },
-                    get visiblePages() {
-                        return buildPages(this.pagination.page, this.totalPages);
-                    },
-
-                    async init() {
-                        await this.loadCustomers();
-                    },
-
-                    async loadCustomers() {
-                        this.loading = true;
-                        try {
-                            const params = new URLSearchParams({
-                                page: this.pagination.page,
-                                per_page: this.pagination.perPage,
-                                search: this.filters.search,
-                                status: this.filters.status,
-                                sort: this.sort.field,
-                                dir: this.sort.dir,
-                            }).toString();
-                            const data = await apiRequest('GET', `/customers?${params}`);
-                            this.customers = data.data;
-                            this.totalCustomers = data.total;
-                        } catch (e) {
-                            const appRoot = document.querySelector('[x-data="app()"]');
-                            if (appRoot) Alpine.$data(appRoot).toast(e.message, 'error');
-                        } finally {
-                            this.loading = false;
-                        }
-                    },
-
-                    setSort(field) {
-                        if (this.sort.field === field) this.sort.dir = this.sort.dir === 'asc' ? 'desc' : 'asc';
-                        else {
-                            this.sort.field = field;
-                            this.sort.dir = 'asc';
-                        }
-                        this.loadCustomers();
-                    },
-
-                    sortIcon(field) {
-                        if (this.sort.field !== field) return '↕';
-                        return this.sort.dir === 'asc' ? '↑' : '↓';
-                    },
-
-                    changePage(p) {
-                        if (p < 1 || p > this.totalPages) return;
-                        this.pagination.page = p;
-                        this.loadCustomers();
-                    },
-
-                    openModal(mode, customer = null) {
-                        this.modalMode = mode;
-                        this.selectedCustomer = customer;
-                        if (mode === 'edit' && customer) {
-                            this.form = { ...customer };
-                        } else if (mode === 'create') {
-                            this.form = {
-                                businessName: '',
-                                nameOnInvoice: '',
-                                email: '',
-                                phone: '',
-                                code: '',
-                                address: '',
-                                status: 'active',
-                            };
-                        }
-                        this.modalOpen = true;
-                    },
-
-                    closeModal() {
-                        this.modalOpen = false;
-                        this.selectedCustomer = null;
-                    },
-
-                    async saveCustomer() {
-                        this.saving = true;
-                        try {
-                            if (this.modalMode === 'create') {
-                                await apiRequest('POST', '/customers', this.form);
-                            } else {
-                                await apiRequest('PUT', `/customers/${this.form.id}`, this.form);
-                            }
-
-                            const appRoot = document.querySelector('[x-data="app()"]');
-                            if (appRoot)
-                                Alpine.$data(appRoot).toast(
-                                    this.modalMode === 'create' ? 'Customer created!' : 'Customer updated!',
-                                    'success'
-                                );
-
-                            this.closeModal();
-                            await this.loadCustomers();
-                        } catch (e) {
-                            const appRoot = document.querySelector('[x-data="app()"]');
-                            if (appRoot) Alpine.$data(appRoot).toast(e.message, 'error');
-                        } finally {
-                            this.saving = false;
-                        }
-                    },
-
-                    goToInvoices(customer) {
-                        window._routeCustomer = customer;
-                        window.location.hash = `#/customer/${customer.id}/invoices`;
-                    },
-
-                    formatDate,
-                    statusBadge,
-                };
-            }
-
-            // ─── INVOICES PAGE ─────────────────────────────────────────────────────
-            function invoicesPage() {
-                return {
-                    invoices: [],
-                    totalInvoices: 0,
-                    loading: false,
-                    filters: { search: '', currency: '', status: '' },
-                    sort: { field: 'createdAt', dir: 'desc' },
-                    pagination: { page: 1, perPage: 10 },
-                    activeCustomerFilter: null,
-                    allCustomers: [],
-                    // invoice modal
-                    invoiceModalOpen: false,
-                    invoiceModalMode: 'create',
-                    selectedInvoice: null,
-                    saving: false,
-                    invoiceForm: {},
-
-                    get totalPages() {
-                        return Math.max(1, Math.ceil(this.totalInvoices / this.pagination.perPage));
-                    },
-                    get paginationInfo() {
-                        const start = (this.pagination.page - 1) * this.pagination.perPage + 1;
-                        const end = Math.min(this.pagination.page * this.pagination.perPage, this.totalInvoices);
-                        return this.totalInvoices ? `${start}–${end} of ${this.totalInvoices}` : '0 results';
-                    },
-                    get visiblePages() {
-                        return buildPages(this.pagination.page, this.totalPages);
-                    },
-                    get itemsSubtotal() {
-                        return (this.invoiceForm.items || []).reduce(
-                            (s, i) => s + (i.quantity || 0) * (i.unitPrice || i.unit_price || 0),
-                            0
-                        );
-                    },
-                    get discountAmount() {
-                        if (!this.invoiceForm.discountValue && !this.invoiceForm.discount_value) return 0;
-                        const val = parseFloat(this.invoiceForm.discountValue || this.invoiceForm.discount_value) || 0;
-                        const type = this.invoiceForm.discountType || this.invoiceForm.discount_type;
-                        if (type === 'percent') return this.itemsSubtotal * (val / 100);
-                        return val;
-                    },
-                    get invoiceTotal() {
-                        const fees = (this.invoiceForm.fees || []).reduce((s, f) => s + (parseFloat(f.value) || 0), 0);
-                        return Math.max(0, this.itemsSubtotal - this.discountAmount + fees);
-                    },
-
-                    async init() {
-                        // Load customers for the dropdown
-                        try {
-                            const customers = await apiRequest('GET', '/customers/all');
-                            this.allCustomers = customers;
-
-                            // handle customer sub-route filter
-                            if (window._routeCustomerId) {
-                                this.activeCustomerFilter = this.allCustomers.find((c) => c.id === window._routeCustomerId) || null;
-                            } else if (window._routeCustomer) {
-                                this.activeCustomerFilter = window._routeCustomer;
-                                window._routeCustomer = null;
-                            }
-                        } catch (e) {
-                            console.error('Failed to load customers for filter', e);
-                        }
-
-                        await this.loadInvoices();
-                    },
-
-                    async loadInvoices() {
-                        this.loading = true;
-                        try {
-                            const params = new URLSearchParams({
-                                page: this.pagination.page,
-                                per_page: this.pagination.perPage,
-                                search: this.filters.search,
-                                status: this.filters.status,
-                                currency: this.filters.currency,
-                                sort: this.sort.field,
-                                dir: this.sort.dir,
-                                ...(this.activeCustomerFilter ? { customer_id: this.activeCustomerFilter.id } : {}),
-                            }).toString();
-
-                            const data = await apiRequest('GET', `/invoices?${params}`);
-                            this.invoices = data.data;
-                            this.totalInvoices = data.total;
-                        } catch (e) {
-                            const appRoot = document.querySelector('[x-data="app()"]');
-                            if (appRoot) Alpine.$data(appRoot).toast(e.message, 'error');
-                        } finally {
-                            this.loading = false;
-                        }
-                    },
-
-                    clearCustomerFilter() {
-                        this.activeCustomerFilter = null;
-                        window._routeCustomerId = null;
-                        window.location.hash = '#/invoices';
-                        this.loadInvoices();
-                    },
-
-                    setSort(field) {
-                        if (this.sort.field === field) this.sort.dir = this.sort.dir === 'asc' ? 'desc' : 'asc';
-                        else {
-                            this.sort.field = field;
-                            this.sort.dir = 'asc';
-                        }
-                        this.loadInvoices();
-                    },
-                    sortIcon(field) {
-                        if (this.sort.field !== field) return '↕';
-                        return this.sort.dir === 'asc' ? '↑' : '↓';
-                    },
-                    changePage(p) {
-                        if (p < 1 || p > this.totalPages) return;
-                        this.pagination.page = p;
-                        this.loadInvoices();
-                    },
-
-                    async openInvoiceModal(mode, invoice = null) {
-                        this.invoiceModalMode = mode;
-                        this.selectedInvoice = invoice;
-                        if (mode === 'edit' && invoice) {
-                            // If it's a list item, we might need full details
-                            let fullInvoice = invoice;
-                            if (!invoice.items) {
-                                try {
-                                    fullInvoice = await apiRequest('GET', `/invoices/${invoice.id}`);
-                                } catch (e) {
-                                    console.error('Failed to fetch invoice details', e);
-                                }
-                            }
-                            if (fullInvoice.customer && !fullInvoice.customerName) {
-                                fullInvoice.customerName = fullInvoice.customer.businessName;
-                            }
-                            if (fullInvoice.customer && !fullInvoice.customerId) {
-                                fullInvoice.customerId = fullInvoice.customer.id;
-                            }
-                            this.invoiceForm = {
-                                ...fullInvoice,
-                                discountType: fullInvoice.discountType || fullInvoice.discount_type || 'percent',
-                                discountValue: fullInvoice.discountValue || fullInvoice.discount_value || 0,
-                                items: (fullInvoice.items || []).map((i) => ({
-                                    ...i,
-                                    unitPrice: i.unitPrice || i.unit_price || 0
-                                })),
-                                fees: (fullInvoice.fees || []).map((f) => ({ ...f })),
-                            };
-                        } else if (mode === 'create') {
-                            this.invoiceForm = {
-                                customerId: this.activeCustomerFilter?.id || '',
-                                currency: 'USD',
-                                number: '',
-                                discountType: 'percent',
-                                discountValue: 0,
-                                items: [{ name: '', quantity: 1, unitPrice: 0 }],
-                                fees: [],
-                            };
-                        } else if (mode === 'view' && invoice) {
-                            if (!invoice.items) {
-                                try {
-                                    const full = await apiRequest('GET', `/invoices/${invoice.id}`);
-                                    if (full.customer && !full.customerName) {
-                                        full.customerName = full.customer.businessName;
-                                    }
-                                    if (full.customer && !full.customerId) {
-                                        full.customerId = full.customer.id;
-                                    }
-                                    this.selectedInvoice = full;
-                                } catch (e) {
-                                    console.error('Failed to fetch invoice details', e);
-                                }
-                            }
-                        }
-                        this.invoiceModalOpen = true;
-                    },
-
-                    closeInvoiceModal() {
-                        this.invoiceModalOpen = false;
-                        this.selectedInvoice = null;
-                    },
-
-                    addItem() {
-                        this.invoiceForm.items.push({ name: '', quantity: 1, unitPrice: 0 });
-                    },
-                    removeItem(idx) {
-                        if (this.invoiceForm.items.length > 1) this.invoiceForm.items.splice(idx, 1);
-                    },
-                    addFee() {
-                        this.invoiceForm.fees.push({ name: '', value: 0 });
-                    },
-                    removeFee(idx) {
-                        this.invoiceForm.fees.splice(idx, 1);
-                    },
-
-                    async fetchNextNumber() {
-                        if (!this.invoiceForm.customerId) return;
-                        try {
-                            const data = await apiRequest('GET', `/customers/${this.invoiceForm.customerId}/invoices/next-number`);
-                            this.invoiceForm.number = data.next_number;
-
-                            const appRoot = document.querySelector('[x-data="app()"]');
-                            if (appRoot)
-                                Alpine.$data(appRoot).toast(
-                                    `Next invoice number: ${this.invoiceForm.number}`,
-                                    'info'
-                                );
-                        } catch (e) {
-                            const appRoot = document.querySelector('[x-data="app()"]');
-                            if (appRoot) Alpine.$data(appRoot).toast('Could not fetch next number.', 'error');
-                        }
-                    },
-
-                    async saveInvoice() {
-                        this.saving = true;
-                        try {
-                            const payload = {
-                                customerId: parseInt(this.invoiceForm.customerId),
-                                number: parseInt(this.invoiceForm.number),
-                                currency: this.invoiceForm.currency,
-                                status: this.invoiceForm.status || 'draft',
-                                items: this.invoiceForm.items.map(i => ({
-                                    name: i.name,
-                                    quantity: parseFloat(i.quantity),
-                                    unitPrice: parseFloat(i.unitPrice)
-                                })),
-                                discountType: this.invoiceForm.discountType,
-                                discountValue: parseFloat(this.invoiceForm.discountValue) || 0,
-                                fees: this.invoiceForm.fees.map(f => ({
-                                    name: f.name,
-                                    value: parseFloat(f.value)
-                                }))
-                            };
-
-                            if (this.invoiceModalMode === 'create') {
-                                await apiRequest('POST', '/invoices', payload);
-                            } else {
-                                await apiRequest('PUT', `/invoices/${this.invoiceForm.id}`, payload);
-                            }
-
-                            const appRoot = document.querySelector('[x-data="app()"]');
-                            if (appRoot)
-                                Alpine.$data(appRoot).toast(
-                                    this.invoiceModalMode === 'create' ? 'Invoice created!' : 'Invoice updated!',
-                                    'success'
-                                );
-
-                            this.closeInvoiceModal();
-                            await this.loadInvoices();
-                        } catch (e) {
-                            const appRoot = document.querySelector('[x-data="app()"]');
-                            if (appRoot) Alpine.$data(appRoot).toast(e.message, 'error');
-                        } finally {
-                            this.saving = false;
-                        }
-                    },
-
-                    exportInvoice(inv, format) {
-                        if (format === 'markdown') exportAsMarkdown(inv);
-                        else exportAsPDF(inv);
-                    },
-
-                    formatDate,
-                    formatCurrency,
-                    invoiceStatusBadge,
-                };
-            }
-
-
-        </script>
     </body>
 </html>
