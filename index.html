@@ -1,0 +1,2886 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Nexus — Admin</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            body {
+                font-family: 'Inter', sans-serif;
+            }
+            [x-cloak] {
+                display: none !important;
+            }
+            select {
+                appearance: none;
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+                background-repeat: no-repeat;
+                background-position: right 0.5rem center;
+                background-size: 1.25em 1.25em;
+                padding-right: 2.5rem;
+            }
+            ::-webkit-scrollbar {
+                width: 5px;
+                height: 5px;
+            }
+            ::-webkit-scrollbar-track {
+                background: #f1f5f9;
+            }
+            ::-webkit-scrollbar-thumb {
+                background: #cbd5e1;
+                border-radius: 4px;
+            }
+            .modal-enter {
+                animation: modalIn 0.18s ease;
+            }
+            @keyframes modalIn {
+                from {
+                    opacity: 0;
+                    transform: scale(0.96) translateY(8px);
+                }
+                to {
+                    opacity: 1;
+                    transform: scale(1) translateY(0);
+                }
+            }
+        </style>
+    </head>
+    <body class="bg-gray-50 min-h-screen" x-data="app()" x-init="init()" x-cloak>
+        <!-- =====================================================================
+     TOAST NOTIFICATIONS
+===================================================================== -->
+        <div class="fixed top-4 right-4 z-[100] space-y-2 pointer-events-none">
+            <template x-for="(toast, i) in toasts" :key="toast.id">
+                <div
+                    class="pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transition-all"
+                    :class="{
+        'bg-white border-green-200 text-green-800': toast.type === 'success',
+        'bg-white border-red-200 text-red-700': toast.type === 'error',
+        'bg-white border-blue-200 text-blue-700': toast.type === 'info'
+      }"
+                >
+                    <!-- success icon -->
+                    <svg
+                        x-show="toast.type === 'success'"
+                        class="w-4 h-4 text-green-500 shrink-0"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                    >
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <!-- error icon -->
+                    <svg
+                        x-show="toast.type === 'error'"
+                        class="w-4 h-4 text-red-500 shrink-0"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12"
+                        />
+                    </svg>
+                    <!-- info icon -->
+                    <svg
+                        x-show="toast.type === 'info'"
+                        class="w-4 h-4 text-blue-500 shrink-0"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                        />
+                    </svg>
+                    <span x-text="toast.message"></span>
+                </div>
+            </template>
+        </div>
+
+        <!-- =====================================================================
+     LOGIN SCREEN
+===================================================================== -->
+        <div x-show="route === 'login'" class="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+            <div class="w-full max-w-md" x-data="loginForm()">
+                <div class="flex justify-center mb-8">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center shadow-sm">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M13 10V3L4 14h7v7l9-11h-7z"
+                                />
+                            </svg>
+                        </div>
+                        <span class="text-xl font-bold text-gray-900">Nexus</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
+                    <h1 class="text-2xl font-bold text-gray-900">Sign in</h1>
+                    <p class="text-sm text-gray-500 mt-1 mb-6">Enter your credentials to continue.</p>
+
+                    <!-- Error alert -->
+                    <div
+                        x-show="error"
+                        x-cloak
+                        class="mb-5 flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-4 py-3"
+                    >
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                            />
+                        </svg>
+                        <span x-text="error"></span>
+                    </div>
+
+                    <form @submit.prevent="submit" class="space-y-5">
+                        <div class="space-y-1.5">
+                            <label for="login-email" class="block text-sm font-medium text-gray-700">Email</label>
+                            <input
+                                id="login-email"
+                                type="email"
+                                x-model="email"
+                                placeholder="you@company.com"
+                                required
+                                class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                            />
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="login-password" class="block text-sm font-medium text-gray-700">Password</label>
+                            <div class="relative">
+                                <input
+                                    id="login-password"
+                                    :type="showPwd ? 'text' : 'password'"
+                                    x-model="password"
+                                    placeholder="••••••••"
+                                    required
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-2.5 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                                />
+                                <button
+                                    type="button"
+                                    @click="showPwd = !showPwd"
+                                    aria-label="Toggle password"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                                >
+                                    <svg
+                                        x-show="!showPwd"
+                                        class="w-4 h-4"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                    >
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                                        />
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                                        />
+                                    </svg>
+                                    <svg
+                                        x-show="showPwd"
+                                        class="w-4 h-4"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                    >
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
+                                        />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <button
+                            type="submit"
+                            :disabled="loading"
+                            class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                        >
+                            <svg x-show="loading" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                                <circle
+                                    class="opacity-25"
+                                    cx="12"
+                                    cy="12"
+                                    r="10"
+                                    stroke="currentColor"
+                                    stroke-width="4"
+                                />
+                                <path
+                                    class="opacity-75"
+                                    fill="currentColor"
+                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                                />
+                            </svg>
+                            <span x-text="loading ? 'Signing in…' : 'Sign in'"></span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- =====================================================================
+     AUTHENTICATED SHELL (sidebar + main)
+===================================================================== -->
+        <div x-show="route !== 'login'" class="lg:flex min-h-screen">
+            <!-- SIDEBAR -->
+            <aside
+                class="hidden lg:flex lg:flex-col w-60 bg-white border-r border-gray-200 shrink-0 sticky top-0 h-screen"
+            >
+                <div class="flex items-center gap-2.5 px-5 py-4 border-b border-gray-200">
+                    <div class="w-7 h-7 bg-blue-600 rounded-lg flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M13 10V3L4 14h7v7l9-11h-7z"
+                            />
+                        </svg>
+                    </div>
+                    <span class="text-sm font-bold text-gray-900">Nexus</span>
+                </div>
+                <nav class="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
+                    <a
+                        @click.prevent="navigate('/customers')"
+                        href="#/customers"
+                        class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer"
+                        :class="route === 'customers' ? 'bg-blue-50 text-blue-700' : 'text-gray-600 hover:bg-gray-50'"
+                    >
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+                            />
+                        </svg>
+                        Customers
+                    </a>
+                    <a
+                        @click.prevent="navigate('/invoices')"
+                        href="#/invoices"
+                        class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer"
+                        :class="route === 'invoices' ? 'bg-blue-50 text-blue-700' : 'text-gray-600 hover:bg-gray-50'"
+                    >
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                            />
+                        </svg>
+                        Invoices
+                    </a>
+                </nav>
+                <div class="px-3 py-4 border-t border-gray-200">
+                    <div class="flex items-center gap-3 px-2 py-2 rounded-lg">
+                        <img
+                            :src="`https://ui-avatars.com/api/?name=${encodeURIComponent(authUser?.name || 'User')}&background=3b82f6&color=fff&size=32`"
+                            class="w-8 h-8 rounded-full shrink-0"
+                            alt=""
+                        />
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-gray-900 truncate" x-text="authUser?.name || 'User'"></p>
+                            <p class="text-xs text-gray-400 truncate" x-text="authUser?.email || ''"></p>
+                        </div>
+                        <button
+                            @click="logout()"
+                            aria-label="Sign out"
+                            class="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                        >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                                />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- MAIN -->
+            <div class="flex-1 flex flex-col min-w-0">
+                <!-- Topbar -->
+                <header
+                    class="bg-white border-b border-gray-200 px-6 py-3.5 flex items-center justify-between sticky top-0 z-10"
+                >
+                    <div class="flex items-center gap-2 text-sm">
+                        <span class="text-gray-400">Nexus</span>
+                        <svg class="w-3.5 h-3.5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                        <span class="font-medium text-gray-900 capitalize" x-text="routeLabel"></span>
+                    </div>
+                    <button class="lg:hidden p-1.5 rounded-lg text-gray-500 hover:bg-gray-100" aria-label="Menu">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16"
+                            />
+                        </svg>
+                    </button>
+                </header>
+
+                <!-- CUSTOMERS SCREEN -->
+                <div x-show="route === 'customers'" class="flex-1 p-6" x-data="customersPage()">
+                    <!-- header -->
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-900">Customers</h1>
+                            <p class="text-sm text-gray-500 mt-0.5" x-text="`${totalCustomers} customers found`"></p>
+                        </div>
+                        <button
+                            @click="openModal('create')"
+                            class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                        >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M12 4v16m8-8H4"
+                                />
+                            </svg>
+                            New Customer
+                        </button>
+                    </div>
+
+                    <!-- filters -->
+                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 mb-4">
+                        <div class="flex flex-wrap gap-3 items-end">
+                            <div class="flex-1 min-w-48">
+                                <label class="block text-xs font-medium text-gray-600 mb-1.5">Search</label>
+                                <div class="relative">
+                                    <svg
+                                        class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                    >
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                                        />
+                                    </svg>
+                                    <input
+                                        type="search"
+                                        x-model="filters.search"
+                                        @input.debounce.300ms="loadCustomers()"
+                                        placeholder="Search by name…"
+                                        class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                                    />
+                                </div>
+                            </div>
+                            <div class="min-w-36">
+                                <label class="block text-xs font-medium text-gray-600 mb-1.5">Status</label>
+                                <select
+                                    x-model="filters.status"
+                                    @change="loadCustomers()"
+                                    class="w-full py-2 pl-3 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-gray-700"
+                                >
+                                    <option value="">All statuses</option>
+                                    <option value="active">Active</option>
+                                    <option value="standby">Standby</option>
+                                    <option value="archived">Archived</option>
+                                    <option value="inactive">Inactive</option>
+                                </select>
+                            </div>
+                            <button
+                                @click="filters.search=''; filters.status=''; loadCustomers()"
+                                class="px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                            >
+                                Reset
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- table -->
+                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-100">
+                                <thead>
+                                    <tr class="bg-gray-50">
+                                        <th class="px-5 py-3 text-left">
+                                            <button
+                                                @click="setSort('id')"
+                                                class="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 uppercase tracking-wider hover:text-gray-700"
+                                            >
+                                                ID
+                                                <span x-text="sortIcon('id')" class="text-blue-500"></span>
+                                            </button>
+                                        </th>
+                                        <th class="px-4 py-3 text-left">
+                                            <button
+                                                @click="setSort('business_name')"
+                                                class="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 uppercase tracking-wider hover:text-gray-700"
+                                            >
+                                                Name
+                                                <span x-text="sortIcon('business_name')" class="text-blue-500"></span>
+                                            </button>
+                                        </th>
+                                        <th
+                                            class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider"
+                                        >
+                                            Email
+                                        </th>
+                                        <th class="px-4 py-3 text-left">
+                                            <button
+                                                @click="setSort('status')"
+                                                class="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 uppercase tracking-wider hover:text-gray-700"
+                                            >
+                                                Status
+                                                <span x-text="sortIcon('status')" class="text-blue-500"></span>
+                                            </button>
+                                        </th>
+                                        <th class="px-4 py-3 text-left">
+                                            <button
+                                                @click="setSort('created_at')"
+                                                class="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 uppercase tracking-wider hover:text-gray-700"
+                                            >
+                                                Created
+                                                <span x-text="sortIcon('created_at')" class="text-blue-500"></span>
+                                            </button>
+                                        </th>
+                                        <th class="px-4 py-3 text-left">
+                                            <button
+                                                @click="setSort('updated_at')"
+                                                class="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 uppercase tracking-wider hover:text-gray-700"
+                                            >
+                                                Updated
+                                                <span x-text="sortIcon('updated_at')" class="text-blue-500"></span>
+                                            </button>
+                                        </th>
+                                        <th
+                                            class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider"
+                                        >
+                                            Actions
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-100">
+                                    <!-- loading skeleton -->
+                                    <template x-if="loading">
+                                        <template x-for="i in 5" :key="i">
+                                            <tr>
+                                                <td colspan="7" class="px-4 py-3">
+                                                    <div class="h-4 bg-gray-100 rounded animate-pulse"></div>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </template>
+                                    <!-- empty state -->
+                                    <template x-if="!loading && customers.length === 0">
+                                        <tr>
+                                            <td colspan="7" class="px-4 py-16 text-center">
+                                                <svg
+                                                    class="w-10 h-10 text-gray-300 mx-auto mb-3"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    viewBox="0 0 24 24"
+                                                >
+                                                    <path
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                        stroke-width="1.5"
+                                                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+                                                    />
+                                                </svg>
+                                                <p class="text-sm font-medium text-gray-500">No customers found</p>
+                                                <p class="text-xs text-gray-400 mt-1">
+                                                    Try adjusting your filters or add a new customer.
+                                                </p>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                    <!-- rows -->
+                                    <template x-if="!loading">
+                                        <template x-for="c in customers" :key="c.id">
+                                            <tr class="hover:bg-gray-50 transition-colors">
+                                                <td
+                                                    class="px-5 py-3.5 text-sm font-mono text-gray-500"
+                                                    x-text="`#${c.id}`"
+                                                ></td>
+                                                <td class="px-4 py-3.5">
+                                                    <p
+                                                        class="text-sm font-medium text-gray-900"
+                                                        x-text="c.business_name"
+                                                    ></p>
+                                                    <p class="text-xs text-gray-400" x-text="c.name_on_invoice"></p>
+                                                </td>
+                                                <td class="px-4 py-3.5 text-sm text-gray-600" x-text="c.email"></td>
+                                                <td class="px-4 py-3.5">
+                                                    <span
+                                                        class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium"
+                                                        :class="statusBadge(c.status)"
+                                                        x-text="c.status"
+                                                    ></span>
+                                                </td>
+                                                <td
+                                                    class="px-4 py-3.5 text-xs text-gray-400"
+                                                    x-text="formatDate(c.created_at)"
+                                                ></td>
+                                                <td
+                                                    class="px-4 py-3.5 text-xs text-gray-400"
+                                                    x-text="formatDate(c.updated_at)"
+                                                ></td>
+                                                <td class="px-4 py-3.5">
+                                                    <div class="flex items-center justify-end gap-1">
+                                                        <button
+                                                            @click="openModal('view', c)"
+                                                            aria-label="View customer"
+                                                            class="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                                                        >
+                                                            <svg
+                                                                class="w-4 h-4"
+                                                                fill="none"
+                                                                stroke="currentColor"
+                                                                viewBox="0 0 24 24"
+                                                            >
+                                                                <path
+                                                                    stroke-linecap="round"
+                                                                    stroke-linejoin="round"
+                                                                    stroke-width="2"
+                                                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                                                                />
+                                                                <path
+                                                                    stroke-linecap="round"
+                                                                    stroke-linejoin="round"
+                                                                    stroke-width="2"
+                                                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                                                                />
+                                                            </svg>
+                                                        </button>
+                                                        <button
+                                                            @click="openModal('edit', c)"
+                                                            aria-label="Edit customer"
+                                                            class="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                                                        >
+                                                            <svg
+                                                                class="w-4 h-4"
+                                                                fill="none"
+                                                                stroke="currentColor"
+                                                                viewBox="0 0 24 24"
+                                                            >
+                                                                <path
+                                                                    stroke-linecap="round"
+                                                                    stroke-linejoin="round"
+                                                                    stroke-width="2"
+                                                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                                                                />
+                                                            </svg>
+                                                        </button>
+                                                        <button
+                                                            @click="goToInvoices(c)"
+                                                            aria-label="View invoices"
+                                                            class="p-1.5 text-gray-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
+                                                        >
+                                                            <svg
+                                                                class="w-4 h-4"
+                                                                fill="none"
+                                                                stroke="currentColor"
+                                                                viewBox="0 0 24 24"
+                                                            >
+                                                                <path
+                                                                    stroke-linecap="round"
+                                                                    stroke-linejoin="round"
+                                                                    stroke-width="2"
+                                                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                                                                />
+                                                            </svg>
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- pagination -->
+                        <div
+                            class="px-5 py-4 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+                        >
+                            <div class="flex items-center gap-3">
+                                <span class="text-sm text-gray-500">Rows per page:</span>
+                                <select
+                                    x-model="pagination.perPage"
+                                    @change="pagination.page = 1; loadCustomers()"
+                                    class="py-1 pl-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700"
+                                >
+                                    <option value="10">10</option>
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                </select>
+                                <span class="text-sm text-gray-400" x-text="paginationInfo"></span>
+                            </div>
+                            <nav class="flex items-center gap-1">
+                                <button
+                                    @click="changePage(1)"
+                                    :disabled="pagination.page === 1"
+                                    aria-label="First"
+                                    class="p-1.5 rounded-lg transition-colors"
+                                    :class="pagination.page===1?'text-gray-300 cursor-not-allowed':'text-gray-500 hover:bg-gray-100'"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M11 19l-7-7 7-7m8 14l-7-7 7-7"
+                                        />
+                                    </svg>
+                                </button>
+                                <button
+                                    @click="changePage(pagination.page - 1)"
+                                    :disabled="pagination.page === 1"
+                                    aria-label="Prev"
+                                    class="p-1.5 rounded-lg transition-colors"
+                                    :class="pagination.page===1?'text-gray-300 cursor-not-allowed':'text-gray-500 hover:bg-gray-100'"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M15 19l-7-7 7-7"
+                                        />
+                                    </svg>
+                                </button>
+                                <template x-for="p in visiblePages" :key="p">
+                                    <button
+                                        @click="p !== '…' && changePage(p)"
+                                        class="px-3 py-1.5 text-sm rounded-lg transition-colors"
+                                        :class="p === pagination.page ? 'bg-blue-600 text-white font-semibold' : p === '…' ? 'text-gray-400 cursor-default' : 'text-gray-600 hover:bg-gray-100'"
+                                        x-text="p"
+                                    ></button>
+                                </template>
+                                <button
+                                    @click="changePage(pagination.page + 1)"
+                                    :disabled="pagination.page === totalPages"
+                                    aria-label="Next"
+                                    class="p-1.5 rounded-lg transition-colors"
+                                    :class="pagination.page===totalPages?'text-gray-300 cursor-not-allowed':'text-gray-500 hover:bg-gray-100'"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M9 5l7 7-7 7"
+                                        />
+                                    </svg>
+                                </button>
+                                <button
+                                    @click="changePage(totalPages)"
+                                    :disabled="pagination.page === totalPages"
+                                    aria-label="Last"
+                                    class="p-1.5 rounded-lg transition-colors"
+                                    :class="pagination.page===totalPages?'text-gray-300 cursor-not-allowed':'text-gray-500 hover:bg-gray-100'"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M13 5l7 7-7 7M5 5l7 7-7 7"
+                                        />
+                                    </svg>
+                                </button>
+                            </nav>
+                        </div>
+                    </div>
+
+                    <!-- ── CUSTOMER VIEW MODAL ── -->
+                    <div
+                        x-show="modalMode === 'view' && modalOpen"
+                        x-cloak
+                        class="fixed inset-0 z-50 flex items-center justify-center p-4"
+                        @keydown.escape.window="closeModal()"
+                    >
+                        <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" @click="closeModal()"></div>
+                        <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-lg modal-enter">
+                            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+                                <h2 class="text-base font-semibold text-gray-900">Customer Details</h2>
+                                <button
+                                    @click="closeModal()"
+                                    class="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M6 18L18 6M6 6l12 12"
+                                        />
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="p-6 space-y-4" x-show="selectedCustomer">
+                                <div class="flex items-center gap-4">
+                                    <img
+                                        :src="`https://ui-avatars.com/api/?name=${encodeURIComponent(selectedCustomer?.business_name||'?')}&background=e0f2fe&color=0284c7&size=48`"
+                                        class="w-12 h-12 rounded-xl"
+                                        alt=""
+                                    />
+                                    <div>
+                                        <p
+                                            class="text-lg font-bold text-gray-900"
+                                            x-text="selectedCustomer?.business_name"
+                                        ></p>
+                                        <p class="text-sm text-gray-500" x-text="selectedCustomer?.name_on_invoice"></p>
+                                    </div>
+                                    <span
+                                        class="ml-auto inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                                        :class="statusBadge(selectedCustomer?.status)"
+                                        x-text="selectedCustomer?.status"
+                                    ></span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4 pt-2">
+                                    <div>
+                                        <p class="text-xs font-medium text-gray-400 uppercase tracking-wider mb-1">
+                                            Code
+                                        </p>
+                                        <p
+                                            class="text-sm text-gray-900 font-mono"
+                                            x-text="selectedCustomer?.code || '--'"
+                                        ></p>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-medium text-gray-400 uppercase tracking-wider mb-1">
+                                            Email
+                                        </p>
+                                        <p class="text-sm text-gray-900" x-text="selectedCustomer?.email"></p>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-medium text-gray-400 uppercase tracking-wider mb-1">
+                                            Phone
+                                        </p>
+                                        <p class="text-sm text-gray-900" x-text="selectedCustomer?.phone || '--'"></p>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-medium text-gray-400 uppercase tracking-wider mb-1">
+                                            Address
+                                        </p>
+                                        <p class="text-sm text-gray-900" x-text="selectedCustomer?.address || '--'"></p>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-medium text-gray-400 uppercase tracking-wider mb-1">
+                                            Created
+                                        </p>
+                                        <p
+                                            class="text-sm text-gray-900"
+                                            x-text="formatDate(selectedCustomer?.created_at)"
+                                        ></p>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-medium text-gray-400 uppercase tracking-wider mb-1">
+                                            Updated
+                                        </p>
+                                        <p
+                                            class="text-sm text-gray-900"
+                                            x-text="formatDate(selectedCustomer?.updated_at)"
+                                        ></p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="px-6 py-4 border-t border-gray-100 flex justify-end gap-2">
+                                <button
+                                    @click="openModal('edit', selectedCustomer)"
+                                    class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                                        />
+                                    </svg>
+                                    Edit
+                                </button>
+                                <button
+                                    @click="closeModal()"
+                                    class="px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                                >
+                                    Close
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ── CUSTOMER CREATE / EDIT MODAL ── -->
+                    <div
+                        x-show="(modalMode === 'create' || modalMode === 'edit') && modalOpen"
+                        x-cloak
+                        class="fixed inset-0 z-50 flex items-center justify-center p-4"
+                        @keydown.escape.window="closeModal()"
+                    >
+                        <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" @click="closeModal()"></div>
+                        <div
+                            class="relative bg-white rounded-2xl shadow-xl w-full max-w-2xl modal-enter max-h-[90vh] flex flex-col"
+                        >
+                            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 shrink-0">
+                                <h2
+                                    class="text-base font-semibold text-gray-900"
+                                    x-text="modalMode === 'create' ? 'New Customer' : 'Edit Customer'"
+                                ></h2>
+                                <button
+                                    @click="closeModal()"
+                                    class="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M6 18L18 6M6 6l12 12"
+                                        />
+                                    </svg>
+                                </button>
+                            </div>
+                            <form @submit.prevent="saveCustomer()" class="flex-1 overflow-y-auto">
+                                <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div class="space-y-1.5">
+                                        <label class="block text-sm font-medium text-gray-700">
+                                            Business Name
+                                            <span class="text-red-500">*</span>
+                                        </label>
+                                        <input
+                                            type="text"
+                                            x-model="form.business_name"
+                                            required
+                                            placeholder="Acme Corp"
+                                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                                        />
+                                    </div>
+                                    <div class="space-y-1.5">
+                                        <label class="block text-sm font-medium text-gray-700">
+                                            Name on Invoice
+                                            <span class="text-red-500">*</span>
+                                        </label>
+                                        <input
+                                            type="text"
+                                            x-model="form.name_on_invoice"
+                                            required
+                                            placeholder="Acme Corporation Ltd."
+                                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                                        />
+                                    </div>
+                                    <div class="space-y-1.5">
+                                        <label class="block text-sm font-medium text-gray-700">
+                                            Email
+                                            <span class="text-red-500">*</span>
+                                        </label>
+                                        <input
+                                            type="email"
+                                            x-model="form.email"
+                                            required
+                                            placeholder="billing@acme.com"
+                                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                                        />
+                                    </div>
+                                    <div class="space-y-1.5">
+                                        <label class="block text-sm font-medium text-gray-700">Phone</label>
+                                        <input
+                                            type="tel"
+                                            x-model="form.phone"
+                                            placeholder="+1 555 000 0000"
+                                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                                        />
+                                    </div>
+                                    <div class="space-y-1.5">
+                                        <label class="block text-sm font-medium text-gray-700">Code</label>
+                                        <input
+                                            type="text"
+                                            x-model="form.code"
+                                            placeholder="ACME-001"
+                                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition font-mono"
+                                        />
+                                    </div>
+                                    <div class="space-y-1.5">
+                                        <label class="block text-sm font-medium text-gray-700">
+                                            Status
+                                            <span class="text-red-500">*</span>
+                                        </label>
+                                        <select
+                                            x-model="form.status"
+                                            required
+                                            class="w-full py-2 pl-3 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-gray-700"
+                                        >
+                                            <option value="">Select status…</option>
+                                            <option value="active">Active</option>
+                                            <option value="standby">Standby</option>
+                                            <option value="archived">Archived</option>
+                                            <option value="inactive">Inactive</option>
+                                        </select>
+                                    </div>
+                                    <div class="sm:col-span-2 space-y-1.5">
+                                        <label class="block text-sm font-medium text-gray-700">Address</label>
+                                        <textarea
+                                            x-model="form.address"
+                                            rows="2"
+                                            placeholder="123 Main St, City, Country"
+                                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none"
+                                        ></textarea>
+                                    </div>
+                                </div>
+                                <div
+                                    class="px-6 py-4 border-t border-gray-100 flex items-center justify-end gap-2 shrink-0"
+                                >
+                                    <button
+                                        type="button"
+                                        @click="closeModal()"
+                                        class="px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        :disabled="saving"
+                                        class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                                    >
+                                        <svg
+                                            x-show="saving"
+                                            class="w-4 h-4 animate-spin"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                        >
+                                            <circle
+                                                class="opacity-25"
+                                                cx="12"
+                                                cy="12"
+                                                r="10"
+                                                stroke="currentColor"
+                                                stroke-width="4"
+                                            />
+                                            <path
+                                                class="opacity-75"
+                                                fill="currentColor"
+                                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                                            />
+                                        </svg>
+                                        <span
+                                            x-text="modalMode === 'create' ? 'Create Customer' : 'Save Changes'"
+                                        ></span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <!-- end customers -->
+
+                <!-- INVOICES SCREEN -->
+                <div x-show="route === 'invoices'" class="flex-1 p-6" x-data="invoicesPage()">
+                    <!-- header -->
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 class="text-2xl font-bold text-gray-900">Invoices</h1>
+                                <span
+                                    x-show="activeCustomerFilter"
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700"
+                                >
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                                        />
+                                    </svg>
+                                    <span x-text="activeCustomerFilter?.business_name"></span>
+                                    <button @click="clearCustomerFilter()" class="hover:text-blue-900 ml-0.5">×</button>
+                                </span>
+                            </div>
+                            <p class="text-sm text-gray-500 mt-0.5" x-text="`${totalInvoices} invoices found`"></p>
+                        </div>
+                        <button
+                            @click="openInvoiceModal('create')"
+                            class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                        >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M12 4v16m8-8H4"
+                                />
+                            </svg>
+                            New Invoice
+                        </button>
+                    </div>
+
+                    <!-- filters -->
+                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 mb-4">
+                        <div class="flex flex-wrap gap-3 items-end">
+                            <div class="flex-1 min-w-48">
+                                <label class="block text-xs font-medium text-gray-600 mb-1.5">Search</label>
+                                <div class="relative">
+                                    <svg
+                                        class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                    >
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                                        />
+                                    </svg>
+                                    <input
+                                        type="search"
+                                        x-model="filters.search"
+                                        @input.debounce.300ms="loadInvoices()"
+                                        placeholder="Search invoice #, customer…"
+                                        class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                                    />
+                                </div>
+                            </div>
+                            <div class="min-w-36">
+                                <label class="block text-xs font-medium text-gray-600 mb-1.5">Currency</label>
+                                <select
+                                    x-model="filters.currency"
+                                    @change="loadInvoices()"
+                                    class="w-full py-2 pl-3 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-gray-700"
+                                >
+                                    <option value="">All currencies</option>
+                                    <option>USD</option>
+                                    <option>CAD</option>
+                                    <option>EUR</option>
+                                    <option>BRL</option>
+                                </select>
+                            </div>
+                            <div class="min-w-36">
+                                <label class="block text-xs font-medium text-gray-600 mb-1.5">Status</label>
+                                <select
+                                    x-model="filters.status"
+                                    @change="loadInvoices()"
+                                    class="w-full py-2 pl-3 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-gray-700"
+                                >
+                                    <option value="">All</option>
+                                    <option value="draft">Draft</option>
+                                    <option value="sent">Sent</option>
+                                    <option value="paid">Paid</option>
+                                    <option value="overdue">Overdue</option>
+                                    <option value="cancelled">Cancelled</option>
+                                </select>
+                            </div>
+                            <button
+                                @click="filters.search=''; filters.currency=''; filters.status=''; loadInvoices()"
+                                class="px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                            >
+                                Reset
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- invoices table -->
+                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-100">
+                                <thead>
+                                    <tr class="bg-gray-50">
+                                        <th class="px-5 py-3 text-left">
+                                            <button
+                                                @click="setSort('number')"
+                                                class="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 uppercase tracking-wider hover:text-gray-700"
+                                            >
+                                                #
+                                                <span x-text="sortIcon('number')" class="text-blue-500"></span>
+                                            </button>
+                                        </th>
+                                        <th
+                                            class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider"
+                                        >
+                                            Customer
+                                        </th>
+                                        <th class="px-4 py-3 text-left">
+                                            <button
+                                                @click="setSort('currency')"
+                                                class="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 uppercase tracking-wider hover:text-gray-700"
+                                            >
+                                                Currency
+                                                <span x-text="sortIcon('currency')" class="text-blue-500"></span>
+                                            </button>
+                                        </th>
+                                        <th class="px-4 py-3 text-left">
+                                            <button
+                                                @click="setSort('total')"
+                                                class="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 uppercase tracking-wider hover:text-gray-700"
+                                            >
+                                                Total
+                                                <span x-text="sortIcon('total')" class="text-blue-500"></span>
+                                            </button>
+                                        </th>
+                                        <th class="px-4 py-3 text-left">
+                                            <button
+                                                @click="setSort('status')"
+                                                class="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 uppercase tracking-wider hover:text-gray-700"
+                                            >
+                                                Status
+                                                <span x-text="sortIcon('status')" class="text-blue-500"></span>
+                                            </button>
+                                        </th>
+                                        <th class="px-4 py-3 text-left">
+                                            <button
+                                                @click="setSort('created_at')"
+                                                class="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 uppercase tracking-wider hover:text-gray-700"
+                                            >
+                                                Created
+                                                <span x-text="sortIcon('created_at')" class="text-blue-500"></span>
+                                            </button>
+                                        </th>
+                                        <th
+                                            class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider"
+                                        >
+                                            Actions
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-100">
+                                    <template x-if="loading">
+                                        <template x-for="i in 5" :key="i">
+                                            <tr>
+                                                <td colspan="7" class="px-4 py-3">
+                                                    <div class="h-4 bg-gray-100 rounded animate-pulse"></div>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </template>
+                                    <template x-if="!loading && invoices.length === 0">
+                                        <tr>
+                                            <td colspan="7" class="px-4 py-16 text-center">
+                                                <svg
+                                                    class="w-10 h-10 text-gray-300 mx-auto mb-3"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    viewBox="0 0 24 24"
+                                                >
+                                                    <path
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                        stroke-width="1.5"
+                                                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                                                    />
+                                                </svg>
+                                                <p class="text-sm font-medium text-gray-500">No invoices found</p>
+                                                <p class="text-xs text-gray-400 mt-1">
+                                                    Create your first invoice to get started.
+                                                </p>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                    <template x-if="!loading">
+                                        <template x-for="inv in invoices" :key="inv.id">
+                                            <tr class="hover:bg-gray-50 transition-colors">
+                                                <td
+                                                    class="px-5 py-3.5 text-sm font-mono font-semibold text-gray-700"
+                                                    x-text="`#${inv.number}`"
+                                                ></td>
+                                                <td class="px-4 py-3.5">
+                                                    <p
+                                                        class="text-sm font-medium text-gray-900"
+                                                        x-text="inv.customer_name"
+                                                    ></p>
+                                                    <p
+                                                        class="text-xs text-gray-400"
+                                                        x-text="`ID ${inv.customer_id}`"
+                                                    ></p>
+                                                </td>
+                                                <td
+                                                    class="px-4 py-3.5 text-sm font-medium text-gray-700"
+                                                    x-text="inv.currency"
+                                                ></td>
+                                                <td
+                                                    class="px-4 py-3.5 text-sm font-semibold text-gray-900"
+                                                    x-text="formatCurrency(inv.total, inv.currency)"
+                                                ></td>
+                                                <td class="px-4 py-3.5">
+                                                    <span
+                                                        class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium"
+                                                        :class="invoiceStatusBadge(inv.status)"
+                                                        x-text="inv.status"
+                                                    ></span>
+                                                </td>
+                                                <td
+                                                    class="px-4 py-3.5 text-xs text-gray-400"
+                                                    x-text="formatDate(inv.created_at)"
+                                                ></td>
+                                                <td class="px-4 py-3.5">
+                                                    <div class="flex items-center justify-end gap-1">
+                                                        <button
+                                                            @click="openInvoiceModal('view', inv)"
+                                                            aria-label="View"
+                                                            class="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                                                        >
+                                                            <svg
+                                                                class="w-4 h-4"
+                                                                fill="none"
+                                                                stroke="currentColor"
+                                                                viewBox="0 0 24 24"
+                                                            >
+                                                                <path
+                                                                    stroke-linecap="round"
+                                                                    stroke-linejoin="round"
+                                                                    stroke-width="2"
+                                                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                                                                />
+                                                                <path
+                                                                    stroke-linecap="round"
+                                                                    stroke-linejoin="round"
+                                                                    stroke-width="2"
+                                                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                                                                />
+                                                            </svg>
+                                                        </button>
+                                                        <button
+                                                            @click="openInvoiceModal('edit', inv)"
+                                                            aria-label="Edit"
+                                                            class="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                                                        >
+                                                            <svg
+                                                                class="w-4 h-4"
+                                                                fill="none"
+                                                                stroke="currentColor"
+                                                                viewBox="0 0 24 24"
+                                                            >
+                                                                <path
+                                                                    stroke-linecap="round"
+                                                                    stroke-linejoin="round"
+                                                                    stroke-width="2"
+                                                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                                                                />
+                                                            </svg>
+                                                        </button>
+                                                        <button
+                                                            @click="exportInvoice(inv, 'pdf')"
+                                                            aria-label="Export PDF"
+                                                            class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                                        >
+                                                            <svg
+                                                                class="w-4 h-4"
+                                                                fill="none"
+                                                                stroke="currentColor"
+                                                                viewBox="0 0 24 24"
+                                                            >
+                                                                <path
+                                                                    stroke-linecap="round"
+                                                                    stroke-linejoin="round"
+                                                                    stroke-width="2"
+                                                                    d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+                                                                />
+                                                            </svg>
+                                                        </button>
+                                                        <button
+                                                            @click="exportInvoice(inv, 'markdown')"
+                                                            aria-label="Export Markdown"
+                                                            class="p-1.5 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                                                        >
+                                                            <svg
+                                                                class="w-4 h-4"
+                                                                fill="none"
+                                                                stroke="currentColor"
+                                                                viewBox="0 0 24 24"
+                                                            >
+                                                                <path
+                                                                    stroke-linecap="round"
+                                                                    stroke-linejoin="round"
+                                                                    stroke-width="2"
+                                                                    d="M4 6h16M4 12h8m-8 6h16"
+                                                                />
+                                                            </svg>
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- pagination -->
+                        <div
+                            class="px-5 py-4 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+                        >
+                            <div class="flex items-center gap-3">
+                                <span class="text-sm text-gray-500">Rows per page:</span>
+                                <select
+                                    x-model="pagination.perPage"
+                                    @change="pagination.page = 1; loadInvoices()"
+                                    class="py-1 pl-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700"
+                                >
+                                    <option value="10">10</option>
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                </select>
+                                <span class="text-sm text-gray-400" x-text="paginationInfo"></span>
+                            </div>
+                            <nav class="flex items-center gap-1">
+                                <button
+                                    @click="changePage(1)"
+                                    :disabled="pagination.page===1"
+                                    class="p-1.5 rounded-lg transition-colors"
+                                    :class="pagination.page===1?'text-gray-300 cursor-not-allowed':'text-gray-500 hover:bg-gray-100'"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M11 19l-7-7 7-7m8 14l-7-7 7-7"
+                                        />
+                                    </svg>
+                                </button>
+                                <button
+                                    @click="changePage(pagination.page-1)"
+                                    :disabled="pagination.page===1"
+                                    class="p-1.5 rounded-lg transition-colors"
+                                    :class="pagination.page===1?'text-gray-300 cursor-not-allowed':'text-gray-500 hover:bg-gray-100'"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M15 19l-7-7 7-7"
+                                        />
+                                    </svg>
+                                </button>
+                                <template x-for="p in visiblePages" :key="p">
+                                    <button
+                                        @click="p !== '…' && changePage(p)"
+                                        class="px-3 py-1.5 text-sm rounded-lg transition-colors"
+                                        :class="p===pagination.page?'bg-blue-600 text-white font-semibold':p==='…'?'text-gray-400 cursor-default':'text-gray-600 hover:bg-gray-100'"
+                                        x-text="p"
+                                    ></button>
+                                </template>
+                                <button
+                                    @click="changePage(pagination.page+1)"
+                                    :disabled="pagination.page===totalPages"
+                                    class="p-1.5 rounded-lg transition-colors"
+                                    :class="pagination.page===totalPages?'text-gray-300 cursor-not-allowed':'text-gray-500 hover:bg-gray-100'"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M9 5l7 7-7 7"
+                                        />
+                                    </svg>
+                                </button>
+                                <button
+                                    @click="changePage(totalPages)"
+                                    :disabled="pagination.page===totalPages"
+                                    class="p-1.5 rounded-lg transition-colors"
+                                    :class="pagination.page===totalPages?'text-gray-300 cursor-not-allowed':'text-gray-500 hover:bg-gray-100'"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M13 5l7 7-7 7M5 5l7 7-7 7"
+                                        />
+                                    </svg>
+                                </button>
+                            </nav>
+                        </div>
+                    </div>
+
+                    <!-- ── INVOICE VIEW MODAL ── -->
+                    <div
+                        x-show="invoiceModalMode === 'view' && invoiceModalOpen"
+                        x-cloak
+                        class="fixed inset-0 z-50 flex items-center justify-center p-4"
+                        @keydown.escape.window="closeInvoiceModal()"
+                    >
+                        <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" @click="closeInvoiceModal()"></div>
+                        <div
+                            class="relative bg-white rounded-2xl shadow-xl w-full max-w-2xl modal-enter max-h-[90vh] flex flex-col"
+                            x-show="selectedInvoice"
+                        >
+                            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 shrink-0">
+                                <div class="flex items-center gap-3">
+                                    <h2
+                                        class="text-base font-semibold text-gray-900"
+                                        x-text="`Invoice #${selectedInvoice?.number}`"
+                                    ></h2>
+                                    <span
+                                        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                                        :class="invoiceStatusBadge(selectedInvoice?.status)"
+                                        x-text="selectedInvoice?.status"
+                                    ></span>
+                                </div>
+                                <button
+                                    @click="closeInvoiceModal()"
+                                    class="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M6 18L18 6M6 6l12 12"
+                                        />
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="flex-1 overflow-y-auto p-6 space-y-5">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <p class="text-xs font-medium text-gray-400 uppercase tracking-wider mb-1">
+                                            Customer
+                                        </p>
+                                        <p
+                                            class="text-sm font-semibold text-gray-900"
+                                            x-text="selectedInvoice?.customer_name"
+                                        ></p>
+                                        <p
+                                            class="text-xs text-gray-400"
+                                            x-text="`ID ${selectedInvoice?.customer_id}`"
+                                        ></p>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-medium text-gray-400 uppercase tracking-wider mb-1">
+                                            Currency
+                                        </p>
+                                        <p
+                                            class="text-sm font-semibold text-gray-900"
+                                            x-text="selectedInvoice?.currency"
+                                        ></p>
+                                    </div>
+                                </div>
+                                <!-- items -->
+                                <div>
+                                    <p class="text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">Items</p>
+                                    <table class="min-w-full text-sm">
+                                        <thead>
+                                            <tr class="border-b border-gray-100">
+                                                <th class="text-left pb-2 text-xs text-gray-500 font-medium">Item</th>
+                                                <th class="text-right pb-2 text-xs text-gray-500 font-medium">Qty</th>
+                                                <th class="text-right pb-2 text-xs text-gray-500 font-medium">
+                                                    Unit Price
+                                                </th>
+                                                <th class="text-right pb-2 text-xs text-gray-500 font-medium">Total</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template x-for="item in selectedInvoice?.items" :key="item.id">
+                                                <tr class="border-b border-gray-50">
+                                                    <td class="py-2 text-gray-900" x-text="item.name"></td>
+                                                    <td
+                                                        class="py-2 text-right text-gray-600"
+                                                        x-text="item.quantity"
+                                                    ></td>
+                                                    <td
+                                                        class="py-2 text-right text-gray-600"
+                                                        x-text="formatCurrency(item.unit_price, selectedInvoice.currency)"
+                                                    ></td>
+                                                    <td
+                                                        class="py-2 text-right font-medium text-gray-900"
+                                                        x-text="formatCurrency(item.quantity * item.unit_price, selectedInvoice.currency)"
+                                                    ></td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <!-- totals -->
+                                <div class="border-t border-gray-200 pt-4 space-y-2">
+                                    <div class="flex justify-between text-sm text-gray-600">
+                                        <span>Subtotal</span>
+                                        <span
+                                            x-text="formatCurrency(selectedInvoice?.subtotal, selectedInvoice?.currency)"
+                                        ></span>
+                                    </div>
+                                    <template x-if="selectedInvoice?.discount_value > 0">
+                                        <div class="flex justify-between text-sm text-gray-600">
+                                            <span
+                                                x-text="`Discount (${selectedInvoice?.discount_type === 'percent' ? selectedInvoice?.discount_value + '%' : formatCurrency(selectedInvoice?.discount_value, selectedInvoice?.currency)})`"
+                                            ></span>
+                                            <span
+                                                class="text-red-600"
+                                                x-text="`- ${formatCurrency(selectedInvoice?.discount_amount, selectedInvoice?.currency)}`"
+                                            ></span>
+                                        </div>
+                                    </template>
+                                    <template x-for="fee in selectedInvoice?.fees" :key="fee.name">
+                                        <div class="flex justify-between text-sm text-gray-600">
+                                            <span x-text="fee.name"></span>
+                                            <span x-text="formatCurrency(fee.value, selectedInvoice.currency)"></span>
+                                        </div>
+                                    </template>
+                                    <div
+                                        class="flex justify-between text-base font-bold text-gray-900 border-t border-gray-200 pt-2 mt-2"
+                                    >
+                                        <span>Total</span>
+                                        <span
+                                            x-text="formatCurrency(selectedInvoice?.total, selectedInvoice?.currency)"
+                                        ></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div
+                                class="px-6 py-4 border-t border-gray-100 flex items-center justify-between gap-2 shrink-0"
+                            >
+                                <div class="flex gap-2">
+                                    <button
+                                        @click="exportInvoice(selectedInvoice, 'pdf')"
+                                        class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors"
+                                    >
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                stroke-width="2"
+                                                d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+                                            />
+                                        </svg>
+                                        PDF
+                                    </button>
+                                    <button
+                                        @click="exportInvoice(selectedInvoice, 'markdown')"
+                                        class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-green-700 bg-green-50 border border-green-200 rounded-lg hover:bg-green-100 transition-colors"
+                                    >
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                stroke-width="2"
+                                                d="M4 6h16M4 12h8m-8 6h16"
+                                            />
+                                        </svg>
+                                        Markdown
+                                    </button>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button
+                                        @click="openInvoiceModal('edit', selectedInvoice)"
+                                        class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
+                                    >
+                                        Edit
+                                    </button>
+                                    <button
+                                        @click="closeInvoiceModal()"
+                                        class="px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                                    >
+                                        Close
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ── INVOICE CREATE / EDIT MODAL ── -->
+                    <div
+                        x-show="(invoiceModalMode === 'create' || invoiceModalMode === 'edit') && invoiceModalOpen"
+                        x-cloak
+                        class="fixed inset-0 z-50 flex items-center justify-center p-4"
+                        @keydown.escape.window="closeInvoiceModal()"
+                    >
+                        <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" @click="closeInvoiceModal()"></div>
+                        <div
+                            class="relative bg-white rounded-2xl shadow-xl w-full max-w-3xl modal-enter max-h-[92vh] flex flex-col"
+                        >
+                            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 shrink-0">
+                                <h2
+                                    class="text-base font-semibold text-gray-900"
+                                    x-text="invoiceModalMode === 'create' ? 'New Invoice' : 'Edit Invoice'"
+                                ></h2>
+                                <button
+                                    @click="closeInvoiceModal()"
+                                    class="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M6 18L18 6M6 6l12 12"
+                                        />
+                                    </svg>
+                                </button>
+                            </div>
+                            <form @submit.prevent="saveInvoice()" class="flex-1 overflow-y-auto">
+                                <div class="p-6 space-y-6">
+                                    <!-- Customer + Currency + Number -->
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                        <div class="sm:col-span-1 space-y-1.5">
+                                            <label class="block text-sm font-medium text-gray-700">
+                                                Customer
+                                                <span class="text-red-500">*</span>
+                                            </label>
+                                            <select
+                                                x-model="invoiceForm.customer_id"
+                                                required
+                                                class="w-full py-2 pl-3 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-gray-700"
+                                            >
+                                                <option value="">Select customer…</option>
+                                                <template x-for="c in allCustomers" :key="c.id">
+                                                    <option
+                                                        :value="c.id"
+                                                        x-text="`${c.business_name} (#${c.id})`"
+                                                    ></option>
+                                                </template>
+                                            </select>
+                                        </div>
+                                        <div class="space-y-1.5">
+                                            <label class="block text-sm font-medium text-gray-700">
+                                                Currency
+                                                <span class="text-red-500">*</span>
+                                            </label>
+                                            <select
+                                                x-model="invoiceForm.currency"
+                                                required
+                                                class="w-full py-2 pl-3 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-gray-700"
+                                            >
+                                                <option value="">Select…</option>
+                                                <option>USD</option>
+                                                <option>CAD</option>
+                                                <option>EUR</option>
+                                                <option>BRL</option>
+                                            </select>
+                                        </div>
+                                        <div class="space-y-1.5">
+                                            <label class="block text-sm font-medium text-gray-700">
+                                                Invoice Number
+                                                <span class="text-red-500">*</span>
+                                            </label>
+                                            <div class="flex gap-2">
+                                                <input
+                                                    type="number"
+                                                    x-model="invoiceForm.number"
+                                                    required
+                                                    min="1"
+                                                    placeholder="1"
+                                                    class="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition font-mono"
+                                                />
+                                                <button
+                                                    type="button"
+                                                    @click="fetchNextNumber()"
+                                                    :disabled="!invoiceForm.customer_id"
+                                                    title="Auto-fill next number from backend"
+                                                    class="px-3 py-2 text-xs font-medium text-blue-600 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                                                >
+                                                    Auto #
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Items -->
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3">
+                                            <h3 class="text-sm font-semibold text-gray-900">Items</h3>
+                                            <button
+                                                type="button"
+                                                @click="addItem()"
+                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-600 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors"
+                                            >
+                                                <svg
+                                                    class="w-3.5 h-3.5"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    viewBox="0 0 24 24"
+                                                >
+                                                    <path
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                        stroke-width="2"
+                                                        d="M12 4v16m8-8H4"
+                                                    />
+                                                </svg>
+                                                Add Item
+                                            </button>
+                                        </div>
+                                        <div class="rounded-xl border border-gray-200 overflow-hidden">
+                                            <table class="min-w-full">
+                                                <thead class="bg-gray-50">
+                                                    <tr>
+                                                        <th
+                                                            class="px-4 py-2.5 text-left text-xs font-semibold text-gray-500"
+                                                        >
+                                                            Item Name
+                                                        </th>
+                                                        <th
+                                                            class="px-4 py-2.5 text-left text-xs font-semibold text-gray-500 w-24"
+                                                        >
+                                                            Qty
+                                                        </th>
+                                                        <th
+                                                            class="px-4 py-2.5 text-left text-xs font-semibold text-gray-500 w-32"
+                                                        >
+                                                            Unit Price
+                                                        </th>
+                                                        <th
+                                                            class="px-4 py-2.5 text-right text-xs font-semibold text-gray-500 w-28"
+                                                        >
+                                                            Total
+                                                        </th>
+                                                        <th class="w-10"></th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody class="divide-y divide-gray-100">
+                                                    <template x-for="(item, idx) in invoiceForm.items" :key="idx">
+                                                        <tr>
+                                                            <td class="px-3 py-2">
+                                                                <input
+                                                                    type="text"
+                                                                    x-model="item.name"
+                                                                    placeholder="Service / product name"
+                                                                    required
+                                                                    class="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                                                />
+                                                            </td>
+                                                            <td class="px-3 py-2">
+                                                                <input
+                                                                    type="number"
+                                                                    x-model.number="item.quantity"
+                                                                    min="1"
+                                                                    required
+                                                                    class="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono"
+                                                                />
+                                                            </td>
+                                                            <td class="px-3 py-2">
+                                                                <input
+                                                                    type="number"
+                                                                    x-model.number="item.unit_price"
+                                                                    min="0"
+                                                                    step="0.01"
+                                                                    required
+                                                                    class="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono"
+                                                                />
+                                                            </td>
+                                                            <td
+                                                                class="px-3 py-2 text-right text-sm font-semibold text-gray-900"
+                                                                x-text="formatCurrency(item.quantity * item.unit_price, invoiceForm.currency || 'USD')"
+                                                            ></td>
+                                                            <td class="px-2 py-2">
+                                                                <button
+                                                                    type="button"
+                                                                    @click="removeItem(idx)"
+                                                                    aria-label="Remove item"
+                                                                    :disabled="invoiceForm.items.length === 1"
+                                                                    class="p-1 text-gray-300 hover:text-red-500 transition-colors disabled:cursor-not-allowed"
+                                                                >
+                                                                    <svg
+                                                                        class="w-4 h-4"
+                                                                        fill="none"
+                                                                        stroke="currentColor"
+                                                                        viewBox="0 0 24 24"
+                                                                    >
+                                                                        <path
+                                                                            stroke-linecap="round"
+                                                                            stroke-linejoin="round"
+                                                                            stroke-width="2"
+                                                                            d="M6 18L18 6M6 6l12 12"
+                                                                        />
+                                                                    </svg>
+                                                                </button>
+                                                            </td>
+                                                        </tr>
+                                                    </template>
+                                                </tbody>
+                                                <tfoot class="bg-gray-50 border-t border-gray-200">
+                                                    <tr>
+                                                        <td
+                                                            colspan="3"
+                                                            class="px-4 py-2.5 text-sm font-semibold text-gray-700 text-right"
+                                                        >
+                                                            Subtotal
+                                                        </td>
+                                                        <td
+                                                            class="px-4 py-2.5 text-right text-sm font-bold text-gray-900"
+                                                            x-text="formatCurrency(itemsSubtotal, invoiceForm.currency || 'USD')"
+                                                        ></td>
+                                                        <td></td>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <!-- Discount + Fees -->
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                                        <!-- Discount -->
+                                        <div>
+                                            <h3 class="text-sm font-semibold text-gray-900 mb-3">Discount</h3>
+                                            <div class="flex gap-2">
+                                                <select
+                                                    x-model="invoiceForm.discount_type"
+                                                    class="w-32 py-2 pl-3 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700"
+                                                >
+                                                    <option value="percent">Percent (%)</option>
+                                                    <option value="fixed">Fixed amount</option>
+                                                </select>
+                                                <input
+                                                    type="number"
+                                                    x-model.number="invoiceForm.discount_value"
+                                                    min="0"
+                                                    step="0.01"
+                                                    :placeholder="invoiceForm.discount_type === 'percent' ? '0 %' : '0.00'"
+                                                    class="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono"
+                                                />
+                                            </div>
+                                            <p
+                                                x-show="discountAmount > 0"
+                                                class="text-xs text-gray-500 mt-1.5"
+                                                x-text="`Discount: - ${formatCurrency(discountAmount, invoiceForm.currency || 'USD')}`"
+                                            ></p>
+                                        </div>
+
+                                        <!-- Fees -->
+                                        <div>
+                                            <div class="flex items-center justify-between mb-3">
+                                                <h3 class="text-sm font-semibold text-gray-900">Fees</h3>
+                                                <button
+                                                    type="button"
+                                                    @click="addFee()"
+                                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                                                >
+                                                    <svg
+                                                        class="w-3.5 h-3.5"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        viewBox="0 0 24 24"
+                                                    >
+                                                        <path
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                            stroke-width="2"
+                                                            d="M12 4v16m8-8H4"
+                                                        />
+                                                    </svg>
+                                                    Add Fee
+                                                </button>
+                                            </div>
+                                            <div class="space-y-2">
+                                                <template x-for="(fee, idx) in invoiceForm.fees" :key="idx">
+                                                    <div class="flex gap-2 items-center">
+                                                        <input
+                                                            type="text"
+                                                            x-model="fee.name"
+                                                            placeholder="Fee name"
+                                                            required
+                                                            class="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                                        />
+                                                        <input
+                                                            type="number"
+                                                            x-model.number="fee.value"
+                                                            min="0"
+                                                            step="0.01"
+                                                            placeholder="0.00"
+                                                            required
+                                                            class="w-28 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono"
+                                                        />
+                                                        <button
+                                                            type="button"
+                                                            @click="removeFee(idx)"
+                                                            aria-label="Remove fee"
+                                                            class="p-1.5 text-gray-300 hover:text-red-500 transition-colors"
+                                                        >
+                                                            <svg
+                                                                class="w-4 h-4"
+                                                                fill="none"
+                                                                stroke="currentColor"
+                                                                viewBox="0 0 24 24"
+                                                            >
+                                                                <path
+                                                                    stroke-linecap="round"
+                                                                    stroke-linejoin="round"
+                                                                    stroke-width="2"
+                                                                    d="M6 18L18 6M6 6l12 12"
+                                                                />
+                                                            </svg>
+                                                        </button>
+                                                    </div>
+                                                </template>
+                                                <div
+                                                    x-show="invoiceForm.fees.length === 0"
+                                                    class="text-xs text-gray-400 py-1"
+                                                >
+                                                    No fees added.
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Total summary -->
+                                    <div class="bg-gray-50 rounded-xl border border-gray-200 p-4 space-y-2">
+                                        <div class="flex justify-between text-sm text-gray-600">
+                                            <span>Subtotal</span>
+                                            <span
+                                                x-text="formatCurrency(itemsSubtotal, invoiceForm.currency||'USD')"
+                                            ></span>
+                                        </div>
+                                        <div
+                                            x-show="discountAmount > 0"
+                                            class="flex justify-between text-sm text-red-600"
+                                        >
+                                            <span>Discount</span>
+                                            <span
+                                                x-text="`- ${formatCurrency(discountAmount, invoiceForm.currency||'USD')}`"
+                                            ></span>
+                                        </div>
+                                        <template
+                                            x-for="fee in invoiceForm.fees.filter(f => f.name && f.value > 0)"
+                                            :key="fee.name"
+                                        >
+                                            <div class="flex justify-between text-sm text-gray-600">
+                                                <span x-text="fee.name"></span>
+                                                <span
+                                                    x-text="formatCurrency(fee.value, invoiceForm.currency||'USD')"
+                                                ></span>
+                                            </div>
+                                        </template>
+                                        <div
+                                            class="flex justify-between text-base font-bold text-gray-900 border-t border-gray-200 pt-2 mt-1"
+                                        >
+                                            <span>Total</span>
+                                            <span
+                                                x-text="formatCurrency(invoiceTotal, invoiceForm.currency||'USD')"
+                                            ></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div
+                                    class="px-6 py-4 border-t border-gray-100 flex items-center justify-end gap-2 shrink-0"
+                                >
+                                    <button
+                                        type="button"
+                                        @click="closeInvoiceModal()"
+                                        class="px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        :disabled="saving"
+                                        class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                                    >
+                                        <svg
+                                            x-show="saving"
+                                            class="w-4 h-4 animate-spin"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                        >
+                                            <circle
+                                                class="opacity-25"
+                                                cx="12"
+                                                cy="12"
+                                                r="10"
+                                                stroke="currentColor"
+                                                stroke-width="4"
+                                            />
+                                            <path
+                                                class="opacity-75"
+                                                fill="currentColor"
+                                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                                            />
+                                        </svg>
+                                        <span
+                                            x-text="invoiceModalMode === 'create' ? 'Create Invoice' : 'Save Changes'"
+                                        ></span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <!-- end invoices -->
+            </div>
+            <!-- end main -->
+        </div>
+        <!-- end shell -->
+
+        <!-- =====================================================================
+     ALPINE SCRIPTS
+===================================================================== -->
+        <script>
+            // ─── CONFIG ───────────────────────────────────────────────────────────
+            const API_BASE = 'https://api.example.com'; // <-- change to your API base URL
+
+            // ─── HELPERS ──────────────────────────────────────────────────────────
+            function apiRequest(method, path, body = null) {
+                const token = localStorage.getItem('auth_token');
+                const opts = {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                    },
+                };
+                if (body) opts.body = JSON.stringify(body);
+                return fetch(`${API_BASE}${path}`, opts).then(async (res) => {
+                    if (res.status === 401) {
+                        localStorage.removeItem('auth_token');
+                        window.location.href = 'index.html#/login';
+                        throw new Error('Unauthenticated');
+                    }
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) throw Object.assign(new Error(data.message || 'Request failed'), { data });
+                    return data;
+                });
+            }
+
+            function formatDate(str) {
+                if (!str) return '--';
+                return new Date(str).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+            }
+
+            function formatCurrency(value, currency = 'USD') {
+                if (value == null) return '--';
+                return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(value);
+            }
+
+            function statusBadge(status) {
+                const map = {
+                    active: 'bg-green-100 text-green-800',
+                    standby: 'bg-yellow-100 text-yellow-800',
+                    archived: 'bg-gray-100 text-gray-600',
+                    inactive: 'bg-red-100 text-red-700',
+                };
+                return map[status] || 'bg-gray-100 text-gray-600';
+            }
+
+            function invoiceStatusBadge(status) {
+                const map = {
+                    draft: 'bg-gray-100 text-gray-600',
+                    sent: 'bg-blue-100 text-blue-700',
+                    paid: 'bg-green-100 text-green-800',
+                    overdue: 'bg-red-100 text-red-700',
+                    cancelled: 'bg-gray-100 text-gray-500',
+                };
+                return map[status] || 'bg-gray-100 text-gray-600';
+            }
+
+            function buildPages(current, total) {
+                if (total <= 1) return [1];
+                const pages = [];
+                if (total <= 7) {
+                    for (let i = 1; i <= total; i++) pages.push(i);
+                    return pages;
+                }
+                pages.push(1);
+                if (current > 3) pages.push('…');
+                for (let i = Math.max(2, current - 1); i <= Math.min(total - 1, current + 1); i++) pages.push(i);
+                if (current < total - 2) pages.push('…');
+                pages.push(total);
+                return pages;
+            }
+
+            function exportAsMarkdown(inv) {
+                const itemsRows = (inv.items || [])
+                    .map(
+                        (i) =>
+                            `| ${i.name} | ${i.quantity} | ${formatCurrency(i.unit_price, inv.currency)} | ${formatCurrency(i.quantity * i.unit_price, inv.currency)} |`
+                    )
+                    .join('\n');
+                const feesRows = (inv.fees || [])
+                    .filter((f) => f.name)
+                    .map((f) => `| ${f.name} | | | ${formatCurrency(f.value, inv.currency)} |`)
+                    .join('\n');
+                const md = `# Invoice #${inv.number}
+
+**Customer:** ${inv.customer_name} (ID: ${inv.customer_id})
+**Currency:** ${inv.currency}
+**Status:** ${inv.status}
+**Date:** ${formatDate(inv.created_at)}
+
+## Items
+
+| Item | Qty | Unit Price | Total |
+|------|-----|-----------|-------|
+${itemsRows}
+${feesRows ? '\n## Fees\n\n' + feesRows : ''}
+
+---
+
+**Subtotal:** ${formatCurrency(inv.subtotal, inv.currency)}
+${inv.discount_value > 0 ? `**Discount:** - ${formatCurrency(inv.discount_amount, inv.currency)}\n` : ''}**Total: ${formatCurrency(inv.total, inv.currency)}**
+`;
+                const blob = new Blob([md], { type: 'text/markdown' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `invoice-${inv.number}.md`;
+                a.click();
+            }
+
+            function exportAsPDF(inv) {
+                // Opens a print-friendly page in new tab.
+                // In production, replace with a real PDF generation call to your API.
+                const items = (inv.items || [])
+                    .map(
+                        (i) => `
+    <tr>
+      <td>${i.name}</td>
+      <td style="text-align:right">${i.quantity}</td>
+      <td style="text-align:right">${formatCurrency(i.unit_price, inv.currency)}</td>
+      <td style="text-align:right">${formatCurrency(i.quantity * i.unit_price, inv.currency)}</td>
+    </tr>`
+                    )
+                    .join('');
+                const fees = (inv.fees || [])
+                    .filter((f) => f.name)
+                    .map(
+                        (f) => `
+    <tr><td colspan="3" style="text-align:right"><em>${f.name}</em></td><td style="text-align:right">${formatCurrency(f.value, inv.currency)}</td></tr>`
+                    )
+                    .join('');
+                const win = window.open('', '_blank');
+                win.document
+                    .write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Invoice #${inv.number}</title>
+  <style>
+    body { font-family: 'Inter', Arial, sans-serif; padding: 40px; color: #111; }
+    h1 { font-size: 24px; margin-bottom: 4px; }
+    .meta { color: #6b7280; font-size: 14px; margin-bottom: 32px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 24px; }
+    th { background: #f3f4f6; text-align: left; padding: 10px 12px; font-size: 12px; text-transform: uppercase; color: #6b7280; }
+    td { padding: 10px 12px; border-bottom: 1px solid #e5e7eb; font-size: 14px; }
+    .total-row td { font-weight: 700; font-size: 16px; border-top: 2px solid #111; border-bottom: none; }
+    @media print { body { padding: 20px; } }
+  </style></head><body>
+  <h1>Invoice #${inv.number}</h1>
+  <div class="meta">
+    <strong>Customer:</strong> ${inv.customer_name} &nbsp;|&nbsp;
+    <strong>Currency:</strong> ${inv.currency} &nbsp;|&nbsp;
+    <strong>Status:</strong> ${inv.status} &nbsp;|&nbsp;
+    <strong>Date:</strong> ${formatDate(inv.created_at)}
+  </div>
+  <table>
+    <thead><tr><th>Item</th><th style="text-align:right">Qty</th><th style="text-align:right">Unit Price</th><th style="text-align:right">Total</th></tr></thead>
+    <tbody>${items}
+    ${inv.discount_value > 0 ? `<tr><td colspan="3" style="text-align:right"><em>Discount</em></td><td style="text-align:right">- ${formatCurrency(inv.discount_amount, inv.currency)}</td></tr>` : ''}
+    ${fees}
+    <tr class="total-row"><td colspan="3" style="text-align:right">TOTAL</td><td style="text-align:right">${formatCurrency(inv.total, inv.currency)}</td></tr>
+    </tbody>
+  </table>
+  <script>window.onload=()=>window.print()<\/script>
+  </body></html>`);
+                win.document.close();
+            }
+
+            // ─── ROOT APP (router + toast) ─────────────────────────────────────────
+            function app() {
+                return {
+                    route: 'login',
+                    routeLabel: 'Login',
+                    authUser: null,
+                    toasts: [],
+                    _toastId: 0,
+
+                    init() {
+                        this.readRoute();
+                        window.addEventListener('hashchange', () => this.readRoute());
+                    },
+
+                    readRoute() {
+                        const hash = window.location.hash.replace('#', '') || '/login';
+                        const token = localStorage.getItem('auth_token');
+                        // customer invoices sub-route
+                        const customerInvoices = hash.match(/^\/customer\/(\d+)\/invoices/);
+                        if (customerInvoices) {
+                            if (!token) {
+                                this.goLogin();
+                                return;
+                            }
+                            this.route = 'invoices';
+                            this.routeLabel = 'Invoices';
+                            window._routeCustomerId = parseInt(customerInvoices[1]);
+                            return;
+                        }
+                        window._routeCustomerId = null;
+                        if (hash === '/login') {
+                            this.route = 'login';
+                            this.routeLabel = 'Login';
+                            return;
+                        }
+                        if (!token) {
+                            this.goLogin();
+                            return;
+                        }
+                        if (hash === '/customers') {
+                            this.route = 'customers';
+                            this.routeLabel = 'Customers';
+                            return;
+                        }
+                        if (hash === '/invoices') {
+                            this.route = 'invoices';
+                            this.routeLabel = 'Invoices';
+                            return;
+                        }
+                        // default authenticated landing
+                        this.route = 'customers';
+                        this.routeLabel = 'Customers';
+                        window.location.hash = '#/customers';
+                    },
+
+                    navigate(path) {
+                        window.location.hash = `#${path}`;
+                    },
+
+                    goLogin() {
+                        window.location.href = 'index.html#/login';
+                    },
+
+                    logout() {
+                        localStorage.removeItem('auth_token');
+                        this.authUser = null;
+                        this.goLogin();
+                    },
+
+                    toast(message, type = 'info') {
+                        const id = ++this._toastId;
+                        this.toasts.push({ id, message, type });
+                        setTimeout(() => {
+                            this.toasts = this.toasts.filter((t) => t.id !== id);
+                        }, 3500);
+                    },
+                };
+            }
+
+            // ─── LOGIN FORM ────────────────────────────────────────────────────────
+            function loginForm() {
+                return {
+                    email: '',
+                    password: '',
+                    showPwd: false,
+                    loading: false,
+                    error: '',
+
+                    async submit() {
+                        this.error = '';
+                        this.loading = true;
+                        try {
+                            // --- DEMO MODE: remove this block and use real API below ---
+                            if (this.email && this.password) {
+                                localStorage.setItem('auth_token', 'demo_token_' + Date.now());
+                                Alpine.store && Alpine.store('app');
+                                const appEl = document.querySelector('[x-data="app()"]');
+                                if (appEl) appEl._x_dataStack[0].authUser = { name: 'Tiago Costa', email: this.email };
+                                window.location.hash = '#/customers';
+                                return;
+                            }
+                            // --- REAL API:
+                            // const data = await apiRequest('POST', '/auth/login', { email: this.email, password: this.password });
+                            // localStorage.setItem('auth_token', data.token);
+                            // const appEl = document.querySelector('[x-data="app()"]');
+                            // if (appEl) appEl._x_dataStack[0].authUser = data.user;
+                            // window.location.hash = '#/customers';
+                        } catch (e) {
+                            this.error = e.message || 'Invalid credentials.';
+                        } finally {
+                            this.loading = false;
+                        }
+                    },
+                };
+            }
+
+            // ─── CUSTOMERS PAGE ────────────────────────────────────────────────────
+            function customersPage() {
+                return {
+                    customers: [],
+                    totalCustomers: 0,
+                    loading: false,
+                    filters: { search: '', status: '' },
+                    sort: { field: 'id', dir: 'asc' },
+                    pagination: { page: 1, perPage: 10 },
+                    modalOpen: false,
+                    modalMode: 'create', // 'create' | 'edit' | 'view'
+                    selectedCustomer: null,
+                    saving: false,
+                    form: {},
+
+                    get totalPages() {
+                        return Math.max(1, Math.ceil(this.totalCustomers / this.pagination.perPage));
+                    },
+                    get paginationInfo() {
+                        const start = (this.pagination.page - 1) * this.pagination.perPage + 1;
+                        const end = Math.min(this.pagination.page * this.pagination.perPage, this.totalCustomers);
+                        return this.totalCustomers ? `${start}–${end} of ${this.totalCustomers}` : '0 results';
+                    },
+                    get visiblePages() {
+                        return buildPages(this.pagination.page, this.totalPages);
+                    },
+
+                    async init() {
+                        await this.loadCustomers();
+                    },
+
+                    async loadCustomers() {
+                        this.loading = true;
+                        try {
+                            // --- DEMO DATA (remove and use real API below) ---
+                            await new Promise((r) => setTimeout(r, 300));
+                            const all = DEMO_CUSTOMERS.filter((c) => {
+                                const q = this.filters.search.toLowerCase();
+                                const matchName =
+                                    !q ||
+                                    c.business_name.toLowerCase().includes(q) ||
+                                    c.email.toLowerCase().includes(q);
+                                const matchStatus = !this.filters.status || c.status === this.filters.status;
+                                return matchName && matchStatus;
+                            });
+                            const sorted = [...all].sort((a, b) => {
+                                const v = String(a[this.sort.field] ?? '') < String(b[this.sort.field] ?? '') ? -1 : 1;
+                                return this.sort.dir === 'asc' ? v : -v;
+                            });
+                            this.totalCustomers = sorted.length;
+                            const start = (this.pagination.page - 1) * this.pagination.perPage;
+                            this.customers = sorted.slice(start, start + parseInt(this.pagination.perPage));
+                            // --- REAL API:
+                            // const params = new URLSearchParams({ page: this.pagination.page, per_page: this.pagination.perPage,
+                            //   search: this.filters.search, status: this.filters.status,
+                            //   sort: this.sort.field, dir: this.sort.dir }).toString();
+                            // const data = await apiRequest('GET', `/customers?${params}`);
+                            // this.customers = data.data; this.totalCustomers = data.total;
+                        } catch (e) {
+                            this.$root.closest('[x-data]')?._x_dataStack?.[0]?.toast?.(e.message, 'error');
+                        } finally {
+                            this.loading = false;
+                        }
+                    },
+
+                    setSort(field) {
+                        if (this.sort.field === field) this.sort.dir = this.sort.dir === 'asc' ? 'desc' : 'asc';
+                        else {
+                            this.sort.field = field;
+                            this.sort.dir = 'asc';
+                        }
+                        this.loadCustomers();
+                    },
+
+                    sortIcon(field) {
+                        if (this.sort.field !== field) return '↕';
+                        return this.sort.dir === 'asc' ? '↑' : '↓';
+                    },
+
+                    changePage(p) {
+                        if (p < 1 || p > this.totalPages) return;
+                        this.pagination.page = p;
+                        this.loadCustomers();
+                    },
+
+                    openModal(mode, customer = null) {
+                        this.modalMode = mode;
+                        this.selectedCustomer = customer;
+                        if (mode === 'edit' && customer) {
+                            this.form = { ...customer };
+                        } else if (mode === 'create') {
+                            this.form = {
+                                business_name: '',
+                                name_on_invoice: '',
+                                email: '',
+                                phone: '',
+                                code: '',
+                                address: '',
+                                status: '',
+                            };
+                        }
+                        this.modalOpen = true;
+                    },
+
+                    closeModal() {
+                        this.modalOpen = false;
+                        this.selectedCustomer = null;
+                    },
+
+                    async saveCustomer() {
+                        this.saving = true;
+                        try {
+                            await new Promise((r) => setTimeout(r, 500)); // simulate API
+                            // --- REAL API:
+                            // if (this.modalMode === 'create') await apiRequest('POST', '/customers', this.form);
+                            // else await apiRequest('PUT', `/customers/${this.form.id}`, this.form);
+                            const appRoot = document.querySelector('[x-data="app()"]');
+                            if (appRoot)
+                                appRoot._x_dataStack[0].toast(
+                                    this.modalMode === 'create' ? 'Customer created!' : 'Customer updated!',
+                                    'success'
+                                );
+                            this.closeModal();
+                            await this.loadCustomers();
+                        } catch (e) {
+                            const appRoot = document.querySelector('[x-data="app()"]');
+                            if (appRoot) appRoot._x_dataStack[0].toast(e.message, 'error');
+                        } finally {
+                            this.saving = false;
+                        }
+                    },
+
+                    goToInvoices(customer) {
+                        window._routeCustomer = customer;
+                        window.location.href = `index.html#/customer/${customer.id}/invoices`;
+                    },
+
+                    formatDate,
+                    statusBadge,
+                };
+            }
+
+            // ─── INVOICES PAGE ─────────────────────────────────────────────────────
+            function invoicesPage() {
+                return {
+                    invoices: [],
+                    totalInvoices: 0,
+                    loading: false,
+                    filters: { search: '', currency: '', status: '' },
+                    sort: { field: 'number', dir: 'asc' },
+                    pagination: { page: 1, perPage: 10 },
+                    activeCustomerFilter: null,
+                    allCustomers: [],
+                    // invoice modal
+                    invoiceModalOpen: false,
+                    invoiceModalMode: 'create',
+                    selectedInvoice: null,
+                    saving: false,
+                    invoiceForm: {},
+
+                    get totalPages() {
+                        return Math.max(1, Math.ceil(this.totalInvoices / this.pagination.perPage));
+                    },
+                    get paginationInfo() {
+                        const start = (this.pagination.page - 1) * this.pagination.perPage + 1;
+                        const end = Math.min(this.pagination.page * this.pagination.perPage, this.totalInvoices);
+                        return this.totalInvoices ? `${start}–${end} of ${this.totalInvoices}` : '0 results';
+                    },
+                    get visiblePages() {
+                        return buildPages(this.pagination.page, this.totalPages);
+                    },
+                    get itemsSubtotal() {
+                        return (this.invoiceForm.items || []).reduce(
+                            (s, i) => s + (i.quantity || 0) * (i.unit_price || 0),
+                            0
+                        );
+                    },
+                    get discountAmount() {
+                        if (!this.invoiceForm.discount_value) return 0;
+                        if (this.invoiceForm.discount_type === 'percent')
+                            return this.itemsSubtotal * (this.invoiceForm.discount_value / 100);
+                        return parseFloat(this.invoiceForm.discount_value) || 0;
+                    },
+                    get invoiceTotal() {
+                        const fees = (this.invoiceForm.fees || []).reduce((s, f) => s + (parseFloat(f.value) || 0), 0);
+                        return Math.max(0, this.itemsSubtotal - this.discountAmount + fees);
+                    },
+
+                    async init() {
+                        this.allCustomers = DEMO_CUSTOMERS;
+                        // handle customer sub-route filter
+                        if (window._routeCustomerId) {
+                            this.activeCustomerFilter =
+                                DEMO_CUSTOMERS.find((c) => c.id === window._routeCustomerId) || null;
+                        } else if (window._routeCustomer) {
+                            this.activeCustomerFilter = window._routeCustomer;
+                            window._routeCustomer = null;
+                        }
+                        await this.loadInvoices();
+                        // --- REAL API: this.allCustomers = await apiRequest('GET', '/customers/all');
+                    },
+
+                    async loadInvoices() {
+                        this.loading = true;
+                        try {
+                            await new Promise((r) => setTimeout(r, 300));
+                            let all = [...DEMO_INVOICES];
+                            if (this.activeCustomerFilter)
+                                all = all.filter((i) => i.customer_id === this.activeCustomerFilter.id);
+                            all = all.filter((i) => {
+                                const q = this.filters.search.toLowerCase();
+                                const matchSearch =
+                                    !q || String(i.number).includes(q) || i.customer_name.toLowerCase().includes(q);
+                                const matchCurrency = !this.filters.currency || i.currency === this.filters.currency;
+                                const matchStatus = !this.filters.status || i.status === this.filters.status;
+                                return matchSearch && matchCurrency && matchStatus;
+                            });
+                            const sorted = [...all].sort((a, b) => {
+                                const v = String(a[this.sort.field] ?? '') < String(b[this.sort.field] ?? '') ? -1 : 1;
+                                return this.sort.dir === 'asc' ? v : -v;
+                            });
+                            this.totalInvoices = sorted.length;
+                            const start = (this.pagination.page - 1) * this.pagination.perPage;
+                            this.invoices = sorted.slice(start, start + parseInt(this.pagination.perPage));
+                            // --- REAL API:
+                            // const params = new URLSearchParams({ ... }).toString();
+                            // const data = await apiRequest('GET', `/invoices?${params}`);
+                            // this.invoices = data.data; this.totalInvoices = data.total;
+                        } catch (e) {
+                            const appRoot = document.querySelector('[x-data="app()"]');
+                            if (appRoot) appRoot._x_dataStack[0].toast(e.message, 'error');
+                        } finally {
+                            this.loading = false;
+                        }
+                    },
+
+                    clearCustomerFilter() {
+                        this.activeCustomerFilter = null;
+                        window._routeCustomerId = null;
+                        window.location.hash = '#/invoices';
+                        this.loadInvoices();
+                    },
+
+                    setSort(field) {
+                        if (this.sort.field === field) this.sort.dir = this.sort.dir === 'asc' ? 'desc' : 'asc';
+                        else {
+                            this.sort.field = field;
+                            this.sort.dir = 'asc';
+                        }
+                        this.loadInvoices();
+                    },
+                    sortIcon(field) {
+                        if (this.sort.field !== field) return '↕';
+                        return this.sort.dir === 'asc' ? '↑' : '↓';
+                    },
+                    changePage(p) {
+                        if (p < 1 || p > this.totalPages) return;
+                        this.pagination.page = p;
+                        this.loadInvoices();
+                    },
+
+                    openInvoiceModal(mode, invoice = null) {
+                        this.invoiceModalMode = mode;
+                        this.selectedInvoice = invoice;
+                        if (mode === 'edit' && invoice) {
+                            this.invoiceForm = {
+                                ...invoice,
+                                items: invoice.items.map((i) => ({ ...i })),
+                                fees: (invoice.fees || []).map((f) => ({ ...f })),
+                            };
+                        } else if (mode === 'create') {
+                            this.invoiceForm = {
+                                customer_id: this.activeCustomerFilter?.id || '',
+                                currency: '',
+                                number: '',
+                                discount_type: 'percent',
+                                discount_value: 0,
+                                items: [{ name: '', quantity: 1, unit_price: 0 }],
+                                fees: [],
+                            };
+                        }
+                        this.invoiceModalOpen = true;
+                    },
+
+                    closeInvoiceModal() {
+                        this.invoiceModalOpen = false;
+                        this.selectedInvoice = null;
+                    },
+
+                    addItem() {
+                        this.invoiceForm.items.push({ name: '', quantity: 1, unit_price: 0 });
+                    },
+                    removeItem(idx) {
+                        if (this.invoiceForm.items.length > 1) this.invoiceForm.items.splice(idx, 1);
+                    },
+                    addFee() {
+                        this.invoiceForm.fees.push({ name: '', value: 0 });
+                    },
+                    removeFee(idx) {
+                        this.invoiceForm.fees.splice(idx, 1);
+                    },
+
+                    async fetchNextNumber() {
+                        if (!this.invoiceForm.customer_id) return;
+                        try {
+                            // --- REAL API: const data = await apiRequest('GET', `/customers/${this.invoiceForm.customer_id}/invoices/next-number`);
+                            // this.invoiceForm.number = data.next_number;
+                            // DEMO: simulate
+                            const existing = DEMO_INVOICES.filter((i) => i.customer_id == this.invoiceForm.customer_id);
+                            this.invoiceForm.number = existing.length + 1;
+                            const appRoot = document.querySelector('[x-data="app()"]');
+                            if (appRoot)
+                                appRoot._x_dataStack[0].toast(
+                                    `Next invoice number: ${this.invoiceForm.number}`,
+                                    'info'
+                                );
+                        } catch (e) {
+                            const appRoot = document.querySelector('[x-data="app()"]');
+                            if (appRoot) appRoot._x_dataStack[0].toast('Could not fetch next number.', 'error');
+                        }
+                    },
+
+                    async saveInvoice() {
+                        this.saving = true;
+                        try {
+                            await new Promise((r) => setTimeout(r, 500));
+                            // --- REAL API:
+                            // const payload = { ...this.invoiceForm, subtotal: this.itemsSubtotal,
+                            //   discount_amount: this.discountAmount, total: this.invoiceTotal };
+                            // if (this.invoiceModalMode === 'create') await apiRequest('POST', '/invoices', payload);
+                            // else await apiRequest('PUT', `/invoices/${this.invoiceForm.id}`, payload);
+                            const appRoot = document.querySelector('[x-data="app()"]');
+                            if (appRoot)
+                                appRoot._x_dataStack[0].toast(
+                                    this.invoiceModalMode === 'create' ? 'Invoice created!' : 'Invoice updated!',
+                                    'success'
+                                );
+                            this.closeInvoiceModal();
+                            await this.loadInvoices();
+                        } catch (e) {
+                            const appRoot = document.querySelector('[x-data="app()"]');
+                            if (appRoot) appRoot._x_dataStack[0].toast(e.message, 'error');
+                        } finally {
+                            this.saving = false;
+                        }
+                    },
+
+                    exportInvoice(inv, format) {
+                        if (format === 'markdown') exportAsMarkdown(inv);
+                        else exportAsPDF(inv);
+                    },
+
+                    formatDate,
+                    formatCurrency,
+                    invoiceStatusBadge,
+                };
+            }
+
+            // ─── DEMO DATA ─────────────────────────────────────────────────────────
+            const DEMO_CUSTOMERS = [
+                {
+                    id: 1,
+                    business_name: 'Acme Corp',
+                    name_on_invoice: 'Acme Corporation Ltd.',
+                    email: 'billing@acme.com',
+                    phone: '+1 555 010 0001',
+                    code: 'ACME-001',
+                    address: '123 Main St, New York, NY',
+                    status: 'active',
+                    created_at: '2025-01-15T10:00:00Z',
+                    updated_at: '2026-01-10T08:30:00Z',
+                },
+                {
+                    id: 2,
+                    business_name: 'Globex Solutions',
+                    name_on_invoice: 'Globex Solutions Inc.',
+                    email: 'accounts@globex.io',
+                    phone: '+1 555 020 0002',
+                    code: 'GLBX-001',
+                    address: '456 Oak Ave, San Francisco, CA',
+                    status: 'active',
+                    created_at: '2025-03-22T09:00:00Z',
+                    updated_at: '2026-02-01T14:00:00Z',
+                },
+                {
+                    id: 3,
+                    business_name: 'Initech',
+                    name_on_invoice: 'Initech Ltd.',
+                    email: 'finance@initech.com',
+                    phone: '+44 20 7946 0003',
+                    code: 'INTC-001',
+                    address: '789 Tech Park, London, UK',
+                    status: 'standby',
+                    created_at: '2024-11-08T11:00:00Z',
+                    updated_at: '2025-12-15T09:00:00Z',
+                },
+                {
+                    id: 4,
+                    business_name: 'Umbrella Ltd.',
+                    name_on_invoice: 'Umbrella Corporation',
+                    email: 'ap@umbrella.biz',
+                    phone: '+49 30 123 0004',
+                    code: 'UMBR-001',
+                    address: '1 Raccoon Blvd, Berlin, DE',
+                    status: 'inactive',
+                    created_at: '2024-06-01T08:00:00Z',
+                    updated_at: '2025-06-01T08:00:00Z',
+                },
+                {
+                    id: 5,
+                    business_name: 'Vehement Capital',
+                    name_on_invoice: 'Vehement Capital Partners',
+                    email: 'office@vehement.vc',
+                    phone: '+1 555 050 0005',
+                    code: 'VHMT-001',
+                    address: '88 Wall St, New York, NY',
+                    status: 'active',
+                    created_at: '2025-07-19T13:00:00Z',
+                    updated_at: '2026-01-20T11:00:00Z',
+                },
+                {
+                    id: 6,
+                    business_name: 'Massive Dynamic',
+                    name_on_invoice: 'Massive Dynamic Inc.',
+                    email: 'billing@massdyn.co',
+                    phone: '+1 555 060 0006',
+                    code: 'MSSD-001',
+                    address: '250 Research Blvd, Boston, MA',
+                    status: 'archived',
+                    created_at: '2023-04-11T10:00:00Z',
+                    updated_at: '2024-04-11T10:00:00Z',
+                },
+                {
+                    id: 7,
+                    business_name: 'Soylent Corp',
+                    name_on_invoice: 'Soylent Corporation',
+                    email: 'invoices@soylent.corp',
+                    phone: '+55 11 9000 0007',
+                    code: 'SYLT-001',
+                    address: 'Av. Paulista 1000, São Paulo, BR',
+                    status: 'active',
+                    created_at: '2025-09-30T16:00:00Z',
+                    updated_at: '2026-02-10T10:00:00Z',
+                },
+                {
+                    id: 8,
+                    business_name: 'Dunder Mifflin',
+                    name_on_invoice: 'Dunder Mifflin Paper Co.',
+                    email: 'accounts@dundermifflin.com',
+                    phone: '+1 570 800 0008',
+                    code: 'DNDR-001',
+                    address: '1725 Slough Ave, Scranton, PA',
+                    status: 'standby',
+                    created_at: '2024-08-14T09:00:00Z',
+                    updated_at: '2025-11-22T15:00:00Z',
+                },
+            ];
+
+            const DEMO_INVOICES = [
+                {
+                    id: 1,
+                    number: 1,
+                    customer_id: 1,
+                    customer_name: 'Acme Corp',
+                    currency: 'USD',
+                    status: 'paid',
+                    subtotal: 3000,
+                    discount_type: 'percent',
+                    discount_value: 10,
+                    discount_amount: 300,
+                    fees: [{ name: 'Stripe fee', value: 30 }],
+                    total: 2730,
+                    items: [{ id: 1, name: 'Web Development', quantity: 20, unit_price: 150 }],
+                    created_at: '2025-11-01T10:00:00Z',
+                    updated_at: '2025-11-15T10:00:00Z',
+                },
+                {
+                    id: 2,
+                    number: 2,
+                    customer_id: 1,
+                    customer_name: 'Acme Corp',
+                    currency: 'USD',
+                    status: 'sent',
+                    subtotal: 1800,
+                    discount_type: 'percent',
+                    discount_value: 0,
+                    discount_amount: 0,
+                    fees: [],
+                    total: 1800,
+                    items: [{ id: 1, name: 'Consulting', quantity: 12, unit_price: 150 }],
+                    created_at: '2026-01-10T10:00:00Z',
+                    updated_at: '2026-01-10T10:00:00Z',
+                },
+                {
+                    id: 3,
+                    number: 1,
+                    customer_id: 2,
+                    customer_name: 'Globex Solutions',
+                    currency: 'EUR',
+                    status: 'draft',
+                    subtotal: 5200,
+                    discount_type: 'fixed',
+                    discount_value: 200,
+                    discount_amount: 200,
+                    fees: [{ name: 'Tax 7%', value: 350 }],
+                    total: 5350,
+                    items: [
+                        { id: 1, name: 'Platform License', quantity: 4, unit_price: 1000 },
+                        { id: 2, name: 'Setup Fee', quantity: 1, unit_price: 1200 },
+                    ],
+                    created_at: '2026-02-05T09:00:00Z',
+                    updated_at: '2026-02-05T09:00:00Z',
+                },
+                {
+                    id: 4,
+                    number: 1,
+                    customer_id: 3,
+                    customer_name: 'Initech',
+                    currency: 'GBP',
+                    status: 'overdue',
+                    subtotal: 800,
+                    discount_type: 'percent',
+                    discount_value: 0,
+                    discount_amount: 0,
+                    fees: [],
+                    total: 800,
+                    items: [{ id: 1, name: 'Support Hours', quantity: 8, unit_price: 100 }],
+                    created_at: '2025-12-01T10:00:00Z',
+                    updated_at: '2025-12-01T10:00:00Z',
+                },
+                {
+                    id: 5,
+                    number: 1,
+                    customer_id: 5,
+                    customer_name: 'Vehement Capital',
+                    currency: 'CAD',
+                    status: 'paid',
+                    subtotal: 12000,
+                    discount_type: 'percent',
+                    discount_value: 5,
+                    discount_amount: 600,
+                    fees: [{ name: 'Wire transfer fee', value: 25 }],
+                    total: 11425,
+                    items: [{ id: 1, name: 'Financial Advisory', quantity: 8, unit_price: 1500 }],
+                    created_at: '2026-01-20T11:00:00Z',
+                    updated_at: '2026-01-28T11:00:00Z',
+                },
+                {
+                    id: 6,
+                    number: 1,
+                    customer_id: 7,
+                    customer_name: 'Soylent Corp',
+                    currency: 'BRL',
+                    status: 'sent',
+                    subtotal: 9500,
+                    discount_type: 'percent',
+                    discount_value: 0,
+                    discount_amount: 0,
+                    fees: [{ name: 'ISS 5%', value: 475 }],
+                    total: 9975,
+                    items: [{ id: 1, name: 'Desenvolvimento de App', quantity: 5, unit_price: 1900 }],
+                    created_at: '2026-02-15T14:00:00Z',
+                    updated_at: '2026-02-15T14:00:00Z',
+                },
+            ];
+        </script>
+    </body>
+</html>
